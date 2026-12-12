@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEETPICK - 모임 일정·정산을 한 곳에서</title>
+<meta name="claude:search" content="MEETPICK is a mint-green mobile web app prototype for organizing group meetups. Users create a meetup, share an invite link, vote on available dates, chat with an AI-style summary, register expenses and see automatic per-person settlement. It resembles a scheduling poll plus a group expense splitter in one app.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --mint:#45c9a7; --mint-d:#23a283; --mint-dd:#17775f; --mint-l:#dff5ee; --mint-ll:#f1fbf7;
+  --ink:#1d2f2a; --sub:#6b7f79; --sub2:#9aaba6; --line:#e3eeea; --card:#fff;
+  --danger:#e5484d; --danger-l:#fdeeee; --warn:#f2a93b;
+  --r:18px; --shadow:0 4px 18px rgba(30,90,75,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#d9e6e2;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);font-size:15px;letter-spacing:-.2px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+.app{max-width:430px;min-height:100dvh;margin:0 auto;background:linear-gradient(180deg,#eefaf6 0,#f6fbf9 320px,#f7fbfa 100%);position:relative;box-shadow:0 0 40px rgba(0,0,0,.08)}
+.screen{padding:0 18px 110px;animation:fade .22s ease}
+.screen.nonav{padding-bottom:40px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* header */
+.hd{display:flex;align-items:center;gap:8px;height:58px;position:sticky;top:0;z-index:20;background:rgba(240,250,246,.9);backdrop-filter:blur(10px);margin:0 -18px;padding:0 14px}
+.hd .t{font-weight:700;font-size:16.5px;flex:1}
+.hd .t.c{text-align:center}
+.hd .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;position:relative}
+.hd .ib:active{background:var(--mint-l)}
+.logo{font-weight:800;font-size:21px;letter-spacing:.3px;color:var(--mint)}
+.logo b{color:var(--ink);font-weight:800}
+.dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:#ff5a4f;border:1.5px solid #fff}
+.sublnk{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px;margin:2px 0 12px}
+
+/* cards & common */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid #edf5f2;padding:16px;margin-bottom:12px}
+.card.tint{background:var(--mint-ll);border-color:#dbf1e9}
+.sec{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;margin-bottom:12px}
+.sec .more{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--sub);display:flex;align-items:center}
+.bar{width:3px;height:15px;border-radius:2px;background:var(--mint)}
+.muted{color:var(--sub);font-size:13px}
+.tiny{color:var(--sub2);font-size:11.5px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;border-radius:15px;font-weight:700;font-size:15.5px;transition:.15s}
+.btn.p{background:var(--mint);color:#fff;box-shadow:0 6px 16px rgba(69,201,167,.32)}
+.btn.p:active{background:var(--mint-d)}
+.btn.s{background:var(--mint-l);color:var(--mint-dd)}
+.btn.o{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.d{background:var(--danger-l);color:var(--danger)}
+.btn:disabled{background:#e9efed;color:#a9b7b3;box-shadow:none;cursor:not-allowed}
+.btn+.btn{margin-top:10px}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns2 .btn+.btn{margin-top:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:99px;background:var(--mint-l);color:var(--mint-dd);font-size:13px;font-weight:600}
+.chip.g{background:#eef2f1;color:var(--sub)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--mint-l);color:var(--mint-d)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.done{background:#eef1f0;color:#86948f}
+.badge.nodot::before{display:none}
+.field{margin-bottom:18px}
+.field label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-bottom:8px}
+.field label .req{color:var(--mint)}
+.field label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint)}
+.inp{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;outline:none;transition:.15s}
+.inp:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(69,201,167,.12)}
+textarea.inp{height:96px;padding:13px 14px;resize:none;line-height:1.5}
+.cnt{text-align:right;font-size:11.5px;color:var(--sub2);margin-top:5px}
+.empty{text-align:center;padding:26px 10px;color:var(--sub)}
+.empty .em{font-size:34px;margin-bottom:8px}
+.hr{height:1px;background:var(--line);margin:12px 0}
+
+/* hero */
+.hero{display:flex;align-items:center;margin:6px 0 18px}
+.hero h1{font-size:25px;line-height:1.32;font-weight:800}
+.hero p{margin-top:8px;color:var(--sub);font-size:13px;line-height:1.5}
+.blob{position:relative;display:grid;place-items:center}
+.blob::before{content:"";position:absolute;inset:8% -6%;background:radial-gradient(closest-side,#d3f2e7,transparent);border-radius:50%}
+.blob>*{position:relative}
+.bigico{width:86px;height:86px;border-radius:26px;background:#fff;display:grid;place-items:center;color:var(--mint);box-shadow:0 10px 26px rgba(69,201,167,.25)}
+.okcircle{width:78px;height:78px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:#fff;box-shadow:0 10px 26px rgba(69,201,167,.4);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.center{text-align:center}
+.ttl{font-size:20px;font-weight:800;margin-top:16px}
+.desc{color:var(--sub);font-size:13.5px;line-height:1.55;margin-top:7px}
+
+.banner{display:flex;align-items:center;gap:8px;background:var(--mint-l);border-radius:14px;padding:11px 14px;font-size:13px;font-weight:600;color:var(--mint-dd);margin-bottom:6px;width:100%;text-align:left}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qa button{background:#fff;border:1px solid #e8f2ee;border-radius:var(--r);padding:16px 14px;text-align:left;box-shadow:var(--shadow)}
+.qa button.on{background:var(--mint-l);border-color:#cdeee2}
+.qa b{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;margin-top:10px}
+.qa span{font-size:11.5px;color:var(--sub);display:block;margin-top:3px}
+
+.listitem{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
+.listitem+.listitem{border-top:1px solid var(--line)}
+.thumb{border-radius:14px;display:grid;place-items:center;flex:none}
+.dbox{width:54px;text-align:center;background:var(--mint-ll);border-radius:12px;padding:7px 0;flex:none}
+.dbox small{display:block;font-size:11px;color:var(--sub)}
+.dbox b{font-size:17px}
+.dday{margin-left:auto;background:var(--mint-l);color:var(--mint-d);font-weight:800;font-size:12px;padding:5px 9px;border-radius:9px}
+
+.avs{display:flex}
+.avs .av{border:2px solid #fff;margin-left:-7px}
+.avs .av:first-child{margin-left:0}
+.av{border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;position:relative}
+.av img{width:100%;height:100%;object-fit:cover}
+
+/* meeting header card */
+.mcard{display:flex;gap:13px;align-items:center}
+.mcard h3{font-size:17px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.meta{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--sub);margin-top:4px}
+.meta svg{color:var(--sub2)}
+
+/* bottom nav */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);height:74px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:30}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:#a3b2ae;font-weight:600}
+.nav button.on{color:var(--mint)}
+
+/* members */
+.members{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.members .nm{font-size:12.5px;margin-top:6px;font-weight:600}
+.members .nm.own{color:var(--mint-d)}
+.crown{position:absolute;top:-4px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--mint);color:#fff;display:grid;place-items:center;border:2px solid #fff}
+.mwrap{position:relative;display:inline-block}
+.ring{position:relative;width:88px;height:88px;flex:none}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:800;color:var(--mint-d)}
+.inforow{display:flex;gap:12px;font-size:13.5px;padding:6px 0}
+.inforow .k{color:var(--sub);width:62px;display:flex;align-items:center;gap:6px;flex:none}
+
+/* calendar */
+.cal{user-select:none}
+.calhd{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:700;margin-bottom:10px}
+.calhd button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--sub)}
+.calhd button:active{background:var(--mint-l)}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center}
+.calg .w{font-size:12px;color:var(--sub2);padding:4px 0}
+.calg .w:first-child{color:#e3807a}.calg .w:last-child{color:#7aa0d8}
+.d{height:38px;display:grid;place-items:center;font-size:13.5px}
+.d span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;transition:.12s;position:relative}
+.d.out span{color:#cdd7d4}
+.d.dis span{color:#c6d1ce}
+.d.can span{cursor:pointer}
+.d.can span:hover{background:var(--mint-ll)}
+.d.cand span{background:var(--mint-l);color:var(--mint-dd);font-weight:700}
+.d.sel span{background:var(--mint);color:#fff;font-weight:700;box-shadow:0 4px 10px rgba(69,201,167,.4)}
+.d.no span{background:#eef1f0;color:#b3bdba;text-decoration:line-through}
+.d.today span::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--warn)}
+.legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--sub)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip .x{display:grid;place-items:center;margin-right:-4px;opacity:.7}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.tchip{flex:none;height:40px;padding:0 15px;border-radius:12px;background:#f2f6f5;color:var(--sub);font-weight:600;font-size:14px}
+.tchip.on{background:var(--mint);color:#fff}
+.seg{display:inline-flex;background:#eef3f1;border-radius:10px;padding:3px}
+.seg button{padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--mint-d);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* table */
+.cntrow{display:grid;gap:6px}
+.cntcell{border-radius:12px;padding:9px 2px;text-align:center;background:#f6f9f8;border:1.5px solid transparent;cursor:pointer}
+.cntcell small{display:block;font-size:11px;color:var(--sub)}
+.cntcell b{display:block;font-size:16px;margin-top:5px}
+.cntcell.all{background:var(--mint-ll)}
+.cntcell.all b{color:var(--mint-d)}
+.cntcell.pick{border-color:var(--mint);background:var(--mint-l)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-weight:600;color:var(--sub);font-size:11px;padding:4px 2px}
+.tbl td{text-align:center;padding:7px 2px;border-top:1px solid var(--line)}
+.tbl td:first-child{text-align:left}
+.ok{color:var(--mint);font-weight:800}
+.nok{color:#c4ceca}
+
+/* chat */
+.msgs{padding:4px 0 10px}
+.dsep{text-align:center;margin:12px 0}
+.dsep span{background:#e6f1ed;color:var(--sub);font-size:11.5px;padding:5px 12px;border-radius:99px}
+.msg{display:flex;gap:8px;margin:10px 0;align-items:flex-start}
+.msg .nm{font-size:11.5px;color:var(--sub);margin-bottom:4px}
+.bub{background:#fff;border:1px solid #e9f1ee;padding:10px 13px;border-radius:4px 16px 16px 16px;font-size:13.5px;line-height:1.5;max-width:250px;word-break:break-word;white-space:pre-wrap}
+.msg .tm{font-size:10.5px;color:var(--sub2);align-self:flex-end;white-space:nowrap}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:var(--mint);color:#fff;border-color:var(--mint);border-radius:16px 4px 16px 16px}
+.chatbar{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);width:min(430px,100%);padding:10px 14px 12px;background:linear-gradient(180deg,rgba(247,251,250,0),#f7fbfa 30%);z-index:25}
+.chatin{display:flex;gap:8px;align-items:center}
+.chatin input{flex:1;height:46px;border-radius:23px;border:1.5px solid var(--line);padding:0 16px;background:#fff;outline:none}
+.chatin input:focus{border-color:var(--mint)}
+.sendb{width:46px;height:46px;border-radius:50%;background:var(--mint);color:#fff;display:grid;place-items:center;flex:none}
+.aibtn{display:flex;margin:0 auto 10px;align-items:center;gap:6px;background:#fff;border:1.5px solid #cdeee2;color:var(--mint-dd);font-weight:700;font-size:13px;padding:9px 16px;border-radius:99px;box-shadow:var(--shadow)}
+.aipanel{background:#fff;border:1.5px solid #cdeee2;border-radius:18px;padding:15px;margin-bottom:10px;box-shadow:0 8px 24px rgba(30,90,75,.12)}
+.steps{display:flex;justify-content:space-between;margin:14px 6px 10px;position:relative}
+.steps::before{content:"";position:absolute;left:24px;right:24px;top:8px;height:2px;background:var(--line)}
+.step{position:relative;text-align:center;font-size:11px;color:var(--sub2);width:72px}
+.step i{display:block;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #d4dfdb;margin:0 auto 6px}
+.step.done i{background:var(--mint);border-color:var(--mint)}
+.step.cur i{border-color:var(--mint);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.done,.step.cur{color:var(--mint-d);font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{height:6px;background:#eef3f1;border-radius:3px;overflow:hidden}
+.prog div{height:100%;background:var(--mint);border-radius:3px;transition:width .4s}
+.ai h4{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:10px}
+.ai h4 .ico{width:30px;height:30px;border-radius:10px;background:var(--mint-l);color:var(--mint-d);display:grid;place-items:center}
+.ai ul{list-style:none}
+.ai li{position:relative;padding-left:13px;font-size:13.5px;line-height:1.6;margin:3px 0}
+.ai li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--mint)}
+.ai.warn li::before{background:var(--warn)}
+
+/* settlement */
+.total{display:flex;align-items:center;justify-content:space-between}
+.total b{font-size:28px;font-weight:800}
+.total b small{font-size:16px;margin-left:2px}
+.pstep{display:flex;justify-content:space-between;position:relative;margin:6px 4px 0}
+.pstep::before{content:"";position:absolute;left:24px;right:24px;top:8px;height:2px;background:var(--line)}
+.uploader{border:1.5px dashed #bfe6d8;border-radius:16px;padding:22px 10px;text-align:center;color:var(--sub);background:var(--mint-ll);cursor:pointer;display:block}
+.receipt{display:flex;gap:12px;align-items:flex-start}
+.receipt img{width:88px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;cursor:pointer;margin:2px 0}
+.opt.on{background:var(--mint-ll)}
+.opt .rd{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid #cfd9d6;display:grid;place-items:center}
+.opt.on .rd{border-color:var(--mint)}
+.opt.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--mint)}
+.opt .cb{margin-left:auto;width:21px;height:21px;border-radius:6px;border:2px solid #cfd9d6;display:grid;place-items:center;color:#fff}
+.opt.on .cb{background:var(--mint);border-color:var(--mint)}
+.exp .amt{font-size:22px;font-weight:800;margin:6px 0 8px}
+.exp .kv{display:flex;gap:8px;font-size:12.5px;margin:5px 0;align-items:flex-start}
+.exp .kv .k{color:var(--sub);width:84px;white-space:nowrap;flex:none;display:flex;gap:5px;align-items:center}
+.minichip{display:inline-block;background:var(--mint-l);color:var(--mint-dd);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:7px;margin:0 3px 3px 0}
+.rnd{background:var(--mint);color:#fff;font-weight:800;font-size:11px;padding:3px 8px;border-radius:7px}
+.mini{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;background:#f2f6f5;color:var(--sub)}
+.mini.del{background:var(--danger-l);color:var(--danger)}
+.person{display:flex;gap:11px;align-items:center;padding:12px 0}
+.person+.person{border-top:1px solid var(--line)}
+.recv{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--mint-l);color:var(--mint-d)}
+.send{background:#e8eef9;color:#4f6fae}
+.zero{background:#eef1f0;color:var(--sub)}
+.stat3{display:grid;grid-template-columns:1.4fr 1fr 1fr;text-align:center}
+.stat3>div+div{border-left:1px solid #d5eee5}
+
+/* my */
+.menu{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #edf5f2;border-radius:16px;padding:15px;box-shadow:var(--shadow);margin-bottom:10px;width:100%;text-align:left}
+.menu .ic{width:40px;height:40px;border-radius:12px;background:var(--mint-ll);color:var(--mint-d);display:grid;place-items:center;flex:none}
+.menu b{display:block;font-size:14.5px}
+.menu small{font-size:12px;color:var(--sub)}
+.menu .chev{margin-left:auto;color:var(--sub2)}
+.menu.red{background:#fff6f6;border-color:#fbe3e3}
+.menu.red .ic{background:var(--danger-l);color:var(--danger)}
+.tgl{margin-left:auto;width:50px;height:30px;border-radius:15px;background:#d5dfdc;position:relative;transition:.2s;flex:none}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.tgl.on{background:var(--mint)}
+.tgl.on::after{left:23px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--sub)}
+.tabs button.on{background:var(--mint-l);border-color:#c9ecdf;color:var(--mint-dd)}
+
+/* overlays */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(29,47,42,.92);color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:100;pointer-events:none;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(20,35,31,.45);display:flex;align-items:flex-end;justify-content:center;z-index:90;animation:fade .2s}
+.sheet{background:#fff;width:min(430px,100%);border-radius:24px 24px 0 0;padding:22px 20px 26px}
+.sheet h3{font-size:18px;margin-bottom:6px}
+.notice{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.notice .ic{width:38px;height:38px;border-radius:12px;background:var(--mint-ll);color:var(--mint-d);display:grid;place-items:center;flex:none}
+.notice.unread{position:relative}
+.notice.unread::after{content:"";position:absolute;right:2px;top:18px;width:7px;height:7px;border-radius:50%;background:#ff5a4f}
+.login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:30px 24px}
+.demo{font-size:12px;color:var(--sub);text-align:center;margin-top:10px;text-decoration:underline;width:100%}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+
+<script>
+/* ===================== 데이터 & 저장 ===================== */
+const KEY = 'meetpick.v1';
+const PEOPLE = {
+  jw:{name:'전진웅',emoji:'🐶',bg:'#e3f5ee'}, sj:{name:'김서진',emoji:'🐱',bg:'#e5eefb'},
+  se:{name:'마세은',emoji:'🐻',bg:'#f8e9df'}, hj:{name:'박하준',emoji:'🐰',bg:'#f6e7f1'},
+  yr:{name:'이유리',emoji:'🦊',bg:'#fcefdc'}, dh:{name:'최도현',emoji:'🐼',bg:'#eceff1'},
+  me:{name:'김은지',emoji:'🐥',bg:'#fdf4cf'}
+};
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function seed(){
+  const now = Date.now();
+  return {
+    loggedIn: true,
+    user: {name:'김은지', email:'eunji@meetpick.com', photo:null},
+    notif: {invite:true, schedule:true, settle:true},
+    notices: [
+      {id:uid(), type:'invite', text:'새로운 모임 초대가 도착했어요!', sub:'최도현님이 「신년 등산 모임」에 초대했어요', link:'#/join/abc123', t:now-3600e3, read:false},
+      {id:uid(), type:'schedule', text:'「한강 피크닉」 일정 투표가 시작됐어요', sub:'가능한 날짜를 입력해주세요', link:'#/meeting/m1', t:now-7200e3*3, read:false},
+      {id:uid(), type:'schedule', text:'「연말 송년회」 일정이 확정됐어요', sub:'12월 24일 (목) 오후 7:00', link:'#/meeting/m2', t:now-86400e3, read:true}
+    ],
+    meetings: [
+      {id:'m1', code:'hg2026', name:'한강 피크닉', desc:'인공지능융합학부 동기 모임', place:'여의도 한강공원',
+       periodStart:'2026-12-14', periodEnd:'2026-12-31', owner:'jw', members:['jw','sj','me','se'],
+       candidates:['2026-12-19','2026-12-20','2026-12-26','2026-12-27'], defaultTime:'14:00',
+       avail:{jw:{dates:['2026-12-19','2026-12-20','2026-12-26','2026-12-27'],time:'14:00'},
+              sj:{dates:['2026-12-19','2026-12-20','2026-12-26'],time:'14:00'},
+              se:{dates:['2026-12-19','2026-12-26','2026-12-27'],time:'13:30'}},
+       confirmed:null, status:'active', expenses:[], settled:false, createdAt:now-86400e3*2,
+       chat:[
+        {who:'jw',text:'이번 피크닉 날짜는 일정 투표로 정하자! 다들 가능한 날짜 입력해줘~',t:now-5400e3},
+        {who:'sj',text:'좋아요! 장소는 여의도 한강공원 입구에서 만나는 걸로 해요.',t:now-5300e3},
+        {who:'se',text:'그럼 준비물은 어떻게 할까요? 돗자리, 간식, 음료 중에 누가 챙길지 정했나요?',t:now-5200e3},
+        {who:'jw',text:'돗자리는 내가 챙겨갈게!',t:now-5100e3},
+        {who:'sj',text:'저는 간식 준비할게요 🙂',t:now-5000e3},
+        {who:'se',text:'음료는 아직 정해진 사람이 없네요. 조금 더 얘기해봐요!',t:now-4900e3}
+       ]},
+      {id:'m2', code:'yr1224', name:'연말 송년회', desc:'동아리 연말 모임', place:'강남역 근처',
+       periodStart:'2026-12-01', periodEnd:'2026-12-10', owner:'me', members:['me','sj','hj','yr'],
+       candidates:['2026-12-23','2026-12-24'], defaultTime:'19:00',
+       avail:{me:{dates:['2026-12-23','2026-12-24'],time:'19:00'},sj:{dates:['2026-12-24'],time:'19:00'},hj:{dates:['2026-12-23','2026-12-24'],time:'19:00'},yr:{dates:['2026-12-24'],time:'19:00'}},
+       confirmed:{date:'2026-12-24',time:'19:00'}, status:'active', expenses:[], settled:false, createdAt:now-86400e3*12,
+       chat:[{who:'hj',text:'24일 저녁 7시 강남역 11번 출구에서 봬요!',t:now-86400e3*2},{who:'me',text:'좋아요 🎄',t:now-86400e3*2+60e3}]},
+      {id:'m3', code:'abc123', name:'신년 등산 모임', desc:'새해 첫 일출 보러 가요', place:'북한산 국립공원',
+       periodStart:'2026-12-20', periodEnd:'2027-01-10', owner:'dh', members:['dh','yr','hj'],
+       candidates:[], defaultTime:'06:00', avail:{}, confirmed:null, status:'active', expenses:[], settled:false, createdAt:now-3600e3, chat:[]},
+      {id:'m4', code:'pz1108', name:'피자 먹는 날', desc:'시험 끝난 기념 피자 파티', place:'신촌 피자집',
+       periodStart:'2026-11-01', periodEnd:'2026-11-05', owner:'sj', members:['sj','me','jw','se','hj'],
+       candidates:['2026-11-08'], defaultTime:'18:00', avail:{}, confirmed:{date:'2026-11-08',time:'18:00'}, status:'done', settled:true, createdAt:now-86400e3*40, chat:[],
+       expenses:[{id:uid(),round:1,store:'도미노피자 신촌점',items:'피자 2판, 사이드',amount:62500,payer:'sj',participants:['sj','me','jw','se','hj'],receipt:null}]},
+      {id:'m5', code:'jj1018', name:'제주도 여행 모임', desc:'2박 3일 제주 여행', place:'제주도',
+       periodStart:'2026-09-20', periodEnd:'2026-09-30', owner:'me', members:['me','jw','sj','se','hj','yr'],
+       candidates:['2026-10-18'], defaultTime:'09:00', avail:{}, confirmed:{date:'2026-10-18',time:'09:00'}, status:'done', settled:true, createdAt:now-86400e3*80, chat:[],
+       expenses:[{id:uid(),round:1,store:'제주 렌터카',items:'렌터카 3일',amount:180000,payer:'me',participants:['me','jw','sj','se','hj','yr'],receipt:null},
+                 {id:uid(),round:2,store:'흑돼지 식당',items:'흑돼지, 음료',amount:156000,payer:'jw',participants:['me','jw','sj','se','hj','yr'],receipt:null}]},
+      {id:'m6', code:'mv0927', name:'영화 같이 보기', desc:'주말 영화 모임', place:'CGV 용산',
+       periodStart:'2026-09-15', periodEnd:'2026-09-20', owner:'se', members:['se','me','sj','yr'],
+       candidates:['2026-09-27'], defaultTime:'15:00', avail:{}, confirmed:{date:'2026-09-27',time:'15:00'}, status:'done', settled:true, createdAt:now-86400e3*100, chat:[],
+       expenses:[{id:uid(),round:1,store:'CGV 용산',items:'영화 티켓 4매, 팝콘',amount:68000,payer:'se',participants:['se','me','sj','yr'],receipt:null}]}
+    ]
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch(e){ S = seed(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ===================== 유틸 ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => (Math.round(n)||0).toLocaleString('ko-KR');
+const DOW = ['일','월','화','수','목','금','토'];
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => ymd(new Date());
+const fD = s => { const d = pd(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
+const fDot = s => { const d = pd(s); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${DOW[d.getDay()]})`; };
+const fShort = s => { const d = pd(s); return `${d.getMonth()+1}.${d.getDate()}`; };
+const fT = t => { if(!t) return ''; let [h,m] = t.split(':').map(Number); const ap = h<12?'오전':'오후'; const hh = h%12===0?12:h%12; return `${ap} ${hh}:${String(m).padStart(2,'0')}`; };
+const fClock = ts => { const d = new Date(ts); return fT(`${d.getHours()}:${d.getMinutes()}`); };
+const ago = ts => { const s = (Date.now()-ts)/1000; if(s<60) return '방금'; if(s<3600) return Math.floor(s/60)+'분 전'; if(s<86400) return Math.floor(s/3600)+'시간 전'; return Math.floor(s/86400)+'일 전'; };
+const pname = id => id==='me' ? S.user.name : (PEOPLE[id]?.name || id);
+const M = id => S.meetings.find(m => m.id===id);
+const isMember = m => m.members.includes('me');
+const myMeetings = () => S.meetings.filter(isMember);
+const when = m => m.confirmed ? `${fDot(m.confirmed.date)} ${fT(m.confirmed.time)}` : '일정 조율 중';
+
+function notice(type, text, sub, link){
+  if(S.notif && S.notif[type]===false) return;
+  S.notices.unshift({id:uid(), type, text, sub, link, t:Date.now(), read:false});
+  S.notices = S.notices.slice(0, 40);
+}
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2200); }
+function modal(html){ $('#modal').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; }
+function closeModal(){ $('#modal').innerHTML = ''; }
+function go(h){ if(location.hash === h) render(); else location.hash = h; }
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy')}catch(_){} ta.remove(); return ok; }
+}
+async function shareText(title, text, url){
+  if(navigator.share){ try{ await navigator.share({title, text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  const ok = await copyText(url ? `${text}\n${url}` : text);
+  toast(ok ? '공유할 내용을 복사했어요. 원하는 곳에 붙여넣어 주세요.' : '복사에 실패했어요.');
+}
+
+/* ===================== 아이콘 ===================== */
+const IC = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14c2.6 0 4.5 1.9 4.5 5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>', arrowL:'<path d="M19 12H5M11 18l-6-6 6-6"/>', chev:'<path d="M9 18l6-6-6-6"/>',
+  plusC:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  calp:'<rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01M16.5 17h.01"/>',
+  pin:'<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', checkC:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',
+  won:'<circle cx="12" cy="12" r="9"/><path d="M7 8.5l2 7 3-6 3 6 2-7M6.5 12h11"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  camera:'<path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
+  receipt:'<path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1M9.5 17h5"/><circle cx="12" cy="3.5" r="1"/>',
+  mega:'<path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  enter:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"/>',
+  send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+  fork:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 3c-2 0-3 2-3 5s1 5 3 5v8"/>',
+  wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h.01"/>',
+  msg:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'
+};
+const I = (n, s=20, st='') => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" style="${st}">${IC[n]||''}</svg>`;
+
+/* ===================== 공통 컴포넌트 ===================== */
+function av(id, size=40){
+  if(id==='me' && S.user.photo) return `<div class="av" style="width:${size}px;height:${size}px"><img src="${S.user.photo}" alt=""></div>`;
+  const p = PEOPLE[id] || {emoji:'🙂', bg:'#eee'};
+  return `<div class="av" style="width:${size}px;height:${size}px;background:${p.bg};font-size:${size*.55}px" title="${esc(pname(id))}">${p.emoji}</div>`;
+}
+const avs = (ids, size=26, max=4) => `<div class="avs">${ids.slice(0,max).map(i=>av(i,size)).join('')}${ids.length>max?`<div class="av" style="width:${size}px;height:${size}px;background:#eef3f1;font-size:10.5px;font-weight:700;color:var(--sub);border:2px solid #fff;margin-left:-7px">+${ids.length-max}</div>`:''}</div>`;
+const THEMES = [['#9fe0cb','#5fb8e6'],['#ffd59e','#ff9f80'],['#b8d8ff','#8fb3f0'],['#d3c2ff','#a79cf2'],['#bfe8a8','#6fc7a1'],['#ffc6d6','#f59ab3']];
+function emojiFor(m){
+  const n = m.name;
+  const map = [['피크닉','🧺'],['한강','🧺'],['피자','🍕'],['여행','✈️'],['제주','🏝️'],['영화','🎬'],['송년','🥂'],['파티','🎉'],['등산','⛰️'],['카페','☕'],['스터디','📚'],['밥','🍚'],['술','🍻'],['생일','🎂'],['운동','⚽']];
+  for(const [k,e] of map) if(n.includes(k)) return e;
+  return '📅';
+}
+function thumb(m, size=60){
+  const h = [...m.id].reduce((a,c)=>a+c.charCodeAt(0),0) % THEMES.length;
+  const [a,b] = THEMES[h];
+  return `<div class="thumb" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${a},${b});font-size:${size*.48}px">${emojiFor(m)}</div>`;
+}
+const badge = m => m.status==='done' ? '<span class="badge done">완료</span>' : '<span class="badge">진행 중</span>';
+const unread = () => S.notices.some(n=>!n.read);
+function header({title='', back=null, logo=false, bell=true, center=false, gear=false}={}){
+  return `<div class="hd">
+    ${back ? `<button class="ib" onclick="go('${back}')" aria-label="뒤로">${I('back',22)}</button>` : ''}
+    ${logo ? `<div class="logo" style="flex:1">${S._logoMy?'<b>MEET</b>PICK':'MEETPICK'}</div>` : `<div class="t ${center?'c':''}">${title}</div>`}
+    ${gear ? `<button class="ib" onclick="go('#/account')" aria-label="설정">${I('gear',22)}</button>` :
+      bell ? `<button class="ib" onclick="go('#/notices')" aria-label="알림">${I('bell',22)}${unread()?'<span class="dot"></span>':''}</button>` : (center||back ? '<div style="width:38px"></div>' : '')}
+  </div>`;
+}
+function nav(active){
+  const b = (k,ic,l,h) => `<button class="${active===k?'on':''}" onclick="go('${h}')">${I(ic,23)}${l}</button>`;
+  return `<nav class="nav">${b('home','home','홈','#/')}${b('meet','users','내 모임','#/meetings')}${b('my','user','MY','#/my')}</nav>`;
+}
+function mhead(m, extra=''){
+  return `<div class="card tint"><div class="mcard">${thumb(m,64)}<div style="flex:1;min-width:0">
+    <h3>${esc(m.name)} ${badge(m)}</h3>
+    <div class="meta">${I('users',14)} ${m.members.length}명 <span style="color:#d0dbd7">|</span> ${I('cal',14)} ${m.confirmed?`${fDot(m.confirmed.date)} ${fT(m.confirmed.time)}`:'일정 조율 중'}</div>
+    ${m.place?`<div class="meta">${I('pin',14)} ${esc(m.place)}</div>`:''}
+    <div class="tiny" style="margin-top:3px">${esc(m.desc||'')}</div>
+  </div></div>${extra}</div>`;
+}
+function infoCard(m){
+  return `<div class="card"><div class="mcard">
+    <div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${I('calp',30)}</div>
+    <div><h3 style="font-size:16px">${esc(m.name)}</h3>
+    <div class="meta">${m.confirmed?`${fDot(m.confirmed.date)} · ${fT(m.confirmed.time)}`:`일정 등록 기간 ${fShort(m.periodStart)} ~ ${fShort(m.periodEnd)}`}</div>
+    <div class="meta">${I('users',14)} ${m.members.length}명</div></div></div></div>`;
+}
+
+/* ===================== 캘린더 ===================== */
+const ui = {};
+function calendar(ym, clsFn, clickFn){
+  const [y,mo] = ym.split('-').map(Number);
+  const first = new Date(y, mo-1, 1), start = new Date(y, mo-1, 1 - first.getDay());
+  let cells = '';
+  for(let i=0;i<42;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    if(i>=35 && d.getMonth()!==mo-1) break;
+    const s = ymd(d), out = d.getMonth()!==mo-1;
+    const c = out ? 'out' : clsFn(s);
+    const click = !out && c.includes('can') ? `onclick="${clickFn}('${s}')"` : '';
+    cells += `<div class="d ${c} ${s===today()?'today':''}" ${click}><span>${d.getDate()}</span></div>`;
+  }
+  return `<div class="cal"><div class="calhd"><button onclick="calNav(-1)">${I('back',18)}</button>${y}년 ${mo}월<button onclick="calNav(1)">${I('chev',18)}</button></div>
+    <div class="calg">${DOW.map(w=>`<div class="w">${w}</div>`).join('')}${cells}</div></div>`;
+}
+function calNav(dir){ const [y,m] = ui.cal.split('-').map(Number); const d = new Date(y, m-1+dir, 1); ui.cal = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; rerender(); }
+
+/* ===================== 화면 ===================== */
+const R = {};
+
+/* 로그인 */
+R.login = () => `<div class="login">
+  <div class="center"><div class="blob" style="margin-bottom:10px"><div class="bigico">${I('calp',44)}</div></div>
+  <div class="logo" style="font-size:32px;margin-top:14px">MEETPICK</div>
+  <p class="desc">모임 일정 조율부터 정산까지, 밋픽과 함께해요!</p></div>
+  <div style="margin-top:36px">
+   <div class="field"><label>이메일</label><input class="inp" id="lgEmail" type="email" value="${esc(S.user.email)}" placeholder="이메일을 입력해주세요"></div>
+   <div class="field"><label>닉네임</label><input class="inp" id="lgName" maxlength="20" value="${esc(S.user.name)}" placeholder="닉네임을 입력해주세요"></div>
+   <button class="btn p" onclick="doLogin()">시작하기</button>
+  </div></div>`;
+function doLogin(){
+  const e = $('#lgEmail').value.trim(), n = $('#lgName').value.trim();
+  if(!n) return toast('닉네임을 입력해주세요.');
+  S.user.email = e || S.user.email; S.user.name = n; S.loggedIn = true; save();
+  const p = sessionStorage.getItem('pending'); sessionStorage.removeItem('pending');
+  go(p || '#/');
+}
+
+/* 1. 메인 홈 */
+R.home = () => {
+  const latest = S.notices.find(n=>!n.read);
+  const upcoming = myMeetings().filter(m=>m.confirmed && m.status==='active' && m.confirmed.date>=today()).sort((a,b)=>a.confirmed.date.localeCompare(b.confirmed.date))[0];
+  const recent = myMeetings().slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,2);
+  let up = `<div class="empty" style="padding:14px"><div class="muted">확정된 약속이 아직 없어요</div></div>`;
+  if(upcoming){
+    const d = pd(upcoming.confirmed.date), dd = Math.round((d - pd(today()))/864e5);
+    up = `<button class="listitem" onclick="go('#/meeting/${upcoming.id}')">
+      <div class="dbox"><small>${d.getMonth()+1}월</small><b>${d.getDate()}일</b><small>(${DOW[d.getDay()]})</small></div>
+      <div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(upcoming.name)} ${emojiFor(upcoming)}</b>
+      <div class="muted" style="font-size:12px;margin:3px 0 6px">${fT(upcoming.confirmed.time)} · ${esc(upcoming.place||'장소 미정')}</div>
+      <div class="row" style="gap:6px">${avs(upcoming.members,22,4)}<span class="tiny">${upcoming.members.length}명</span></div></div>
+      <span class="dday">${dd===0?'D-DAY':'D-'+dd}</span></button>`;
+  }
+  return `<div class="screen">${header({logo:true})}
+  ${latest?`<button class="banner" onclick="openNotice('${latest.id}')">${I('mega',17)}<span style="flex:1">${esc(latest.text)}</span>${I('chev',16)}</button>`:''}
+  <div class="hero"><div style="flex:1"><h1>오늘도,<br>밋픽과 함께해요!</h1><p>소중한 모임을 더 편리하게,<br>MEETPICK과 함께하세요</p></div>
+   <div class="blob"><div class="bigico" style="transform:rotate(-6deg)">${I('calp',46)}</div></div></div>
+  <div class="qa">
+   <button class="on" onclick="go('#/create')">${I('plusC',26,'color:var(--mint-d)')}<b>모임 만들기 ${I('chev',15)}</b><span>새로운 모임을 시작해요</span></button>
+   <button onclick="joinPrompt()">${I('link',26,'color:var(--mint-d)')}<b>초대 링크로 참여하기 ${I('chev',15)}</b><span>링크를 통해 모임에 참여해요</span></button>
+  </div>
+  <div class="card"><div class="sec">${I('cal',18,'color:var(--mint)')} 다가오는 약속<button class="more" onclick="go('#/meetings')">전체보기 ${I('chev',14)}</button></div>${up}</div>
+  <div class="card"><div class="sec">${I('clock',18,'color:var(--mint)')} 최근 모임<button class="more" onclick="go('#/meetings')">전체보기 ${I('chev',14)}</button></div>
+   ${recent.length?recent.map(m=>`<button class="listitem" onclick="go('#/meeting/${m.id}')">${thumb(m,48)}<div style="flex:1"><b style="font-size:14px">${esc(m.name)}</b><div class="tiny" style="margin-top:3px">${m.confirmed?fDot(m.confirmed.date):'일정 조율 중'} · ${m.members.length}명</div></div>${I('chev',18,'color:var(--sub2)')}</button>`).join(''):`<div class="empty"><div class="muted">아직 모임이 없어요. 첫 모임을 만들어보세요!</div></div>`}
+  </div></div>${nav('home')}`;
+};
+function openNotice(id){ const n = S.notices.find(x=>x.id===id); if(!n) return; n.read = true; save(); go(n.link || '#/'); }
+function joinPrompt(){
+  modal(`<h3>초대 링크로 참여하기</h3><p class="muted" style="margin-bottom:14px">공유받은 초대 링크나 초대 코드를 입력해주세요.</p>
+   <input class="inp" id="joinIn" placeholder="예) https://.../#/join/abc123 또는 abc123">
+   <p class="tiny" style="margin:8px 2px 16px">체험용 초대 코드: <b>abc123</b></p>
+   <button class="btn p" onclick="submitJoin()">확인</button>`);
+  setTimeout(()=>$('#joinIn')?.focus(), 50);
+}
+function submitJoin(){
+  const v = ($('#joinIn').value||'').trim(); if(!v) return toast('초대 링크를 입력해주세요.');
+  const code = (v.match(/join\/([A-Za-z0-9]+)/)||v.match(/invite\/([A-Za-z0-9]+)/)||[null,v])[1];
+  closeModal(); go('#/join/'+code);
+}
+
+/* 알림 목록 */
+R.notices = () => `<div class="screen nonav">${header({title:'알림', back:'#/', bell:false, center:true})}
+  ${S.notices.length? S.notices.map(n=>`<button class="notice ${n.read?'':'unread'}" onclick="openNotice('${n.id}')"><div class="ic">${I(n.type==='invite'?'link':n.type==='settle'?'won':n.type==='chat'?'chat':'cal',19)}</div>
+   <div style="flex:1"><b style="font-size:14px">${esc(n.text)}</b><div class="muted" style="font-size:12.5px;margin-top:3px">${esc(n.sub||'')}</div><div class="tiny" style="margin-top:4px">${ago(n.t)}</div></div></button>`).join('')
+   : `<div class="empty"><div class="em">🔔</div>새로운 알림이 없어요</div>`}
+  ${S.notices.some(n=>!n.read)?`<button class="btn s" style="margin-top:18px" onclick="S.notices.forEach(n=>n.read=true);save();rerender()">모두 읽음 처리</button>`:''}
+</div>`;
+
+/* 2. 모임 생성 */
+R.create = () => `<div class="screen nonav">${header({title:'모임 만들기', back:'#/', bell:false, center:true})}
+  <div class="center" style="margin:10px 0 24px"><div class="blob"><div class="bigico">${I('calp',44)}</div></div>
+  <div class="ttl">새로운 모임을 만들어보세요!</div><p class="desc">함께할 모임의 정보를 입력해주세요</p></div>
+  <div class="field"><label>모임명 <span class="req">*</span></label><input class="inp" id="cName" maxlength="30" placeholder="모임 이름을 입력해주세요" oninput="$('#cN1').textContent=this.value.length"><div class="cnt"><span id="cN1">0</span> / 30</div></div>
+  <div class="field"><label>모임 설명</label><textarea class="inp" id="cDesc" maxlength="200" placeholder="모임에 대해 간단히 소개해주세요" oninput="$('#cN2').textContent=this.value.length"></textarea><div class="cnt"><span id="cN2">0</span> / 200</div></div>
+  <div class="field"><label>모임 장소</label><input class="inp" id="cPlace" maxlength="40" placeholder="예) 여의도 한강공원 (선택)"></div>
+  <div class="field"><label>일정 등록 기간 <span class="req">*</span></label>
+   <p class="tiny" style="margin:-2px 0 8px">참여자들이 가능한 날짜를 입력할 수 있는 기간이에요</p>
+   <div class="row" style="gap:8px"><input class="inp" type="date" id="cS" min="${today()}" value="${today()}"><span class="muted">~</span><input class="inp" type="date" id="cE" min="${today()}"></div></div>
+  <button class="btn p" onclick="createMeeting()">모임 생성하기</button>
+  <button class="btn o" onclick="go('#/')">취소</button>
+</div>`;
+function createMeeting(){
+  const name = $('#cName').value.trim(), desc = $('#cDesc').value.trim(), place = $('#cPlace').value.trim(), s = $('#cS').value, e = $('#cE').value;
+  if(!name) return toast('모임 이름을 입력해주세요.');
+  if(!s || !e) return toast('일정 등록 기간을 선택해주세요.');
+  if(e < s) return toast('종료일은 시작일 이후여야 해요.');
+  const m = {id:'m'+uid(), code:uid(), name, desc, place, periodStart:s, periodEnd:e, owner:'me', members:['me'], candidates:[], defaultTime:'14:00', avail:{}, confirmed:null, status:'active', expenses:[], settled:false, createdAt:Date.now(), chat:[]};
+  S.meetings.push(m); save(); go('#/created/'+m.id);
+}
+
+/* 3. 모임 생성 완료 */
+R.created = id => { const m = M(id); if(!m) return notFound();
+  return `<div class="screen nonav"><div style="height:40px"></div>
+  <div class="center" style="margin:20px 0 26px"><div class="blob"><div class="okcircle">${I('check',40,'stroke-width:3')}</div></div>
+  <div class="ttl">모임 생성이 완료되었어요!</div><p class="desc">이제 친구들을 초대하고,<br>함께할 일정을 정해보세요!</p></div>
+  ${infoCard(m)}<div style="height:10px"></div>
+  <button class="btn p" onclick="go('#/invite/${m.id}')">${I('share',18)} 참여자 초대하기</button>
+  <button class="btn o" onclick="go('#/meeting/${m.id}')">${I('enter',18)} 모임방 입장하기</button></div>`;
+};
+
+/* 4. 참여자 초대 */
+const inviteUrl = m => `${location.href.split('#')[0]}#/join/${m.code}`;
+R.invite = id => { const m = M(id); if(!m) return notFound();
+  const others = Object.keys(PEOPLE).filter(k=>k!=='me' && !m.members.includes(k));
+  return `<div class="screen nonav">${header({title:'참여자 초대', back:'#/meeting/'+m.id, bell:false, center:true})}
+  <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${I('link',42)}</div></div>
+  <div class="ttl">모임에 참여할 사람을 초대해보세요!</div><p class="desc">초대 링크를 공유하여<br>친구들을 모임에 초대할 수 있어요</p></div>
+  ${infoCard(m)}
+  <div class="field" style="margin-top:16px"><label>초대 링크</label>
+   <div class="row" style="background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px">
+    <div style="flex:1;font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(inviteUrl(m))}</div>
+    <button class="chip" onclick="copyInvite('${m.id}')">${I('copy',14)} 링크 복사</button></div>
+   <p class="tiny" style="margin-top:6px">초대 코드: <b>${m.code}</b></p></div>
+  <div class="btns2"><button class="btn o" onclick="shareInvite('${m.id}')">${I('share',18)} 공유하기</button>
+   <button class="btn o" style="background:#fee500;border-color:#fee500;color:#3a1d1d" onclick="kakaoInvite('${m.id}')">${I('msg',18)} 카카오톡 공유</button></div>
+  <div style="height:14px"></div>
+  <button class="btn p" onclick="go('#/meeting/${m.id}')">초대 완료하고 모임방으로 이동</button>
+  ${others.length && m.members.length<4?`<button class="demo" onclick="demoFriends('${m.id}')">시연용: 가상 친구 ${Math.min(3,others.length)}명이 링크로 참여한 것처럼 추가하기</button>`:''}
+  </div>`;
+};
+async function copyInvite(id){ const ok = await copyText(inviteUrl(M(id))); toast(ok?'초대 링크가 복사되었어요!':'복사에 실패했어요.'); }
+function shareInvite(id){ const m = M(id); shareText('MEETPICK 모임 초대', `[MEETPICK] 「${m.name}」 모임에 초대합니다! 아래 링크로 참여해주세요.`, inviteUrl(m)); }
+async function kakaoInvite(id){ const m = M(id); const ok = await copyText(`[MEETPICK] 「${m.name}」 모임에 초대합니다!\n${inviteUrl(m)}`); toast(ok?'초대 메시지를 복사했어요. 카카오톡 대화방에 붙여넣어 주세요.':'복사에 실패했어요.'); }
+function demoFriends(id){
+  const m = M(id); const add = Object.keys(PEOPLE).filter(k=>k!=='me' && !m.members.includes(k)).slice(0,3);
+  add.forEach(k=>m.members.push(k)); notice('invite', `「${m.name}」에 ${add.length}명이 참여했어요`, add.map(pname).join(', '), '#/meeting/'+m.id);
+  save(); toast(`${add.map(pname).join(', ')}님이 참여했어요!`); rerender();
+}
+
+/* 5. 초대 링크 접속 */
+R.join = code => {
+  const m = S.meetings.find(x=>x.code===code);
+  if(!m) return `<div class="screen nonav">${header({title:'초대 링크 접속', back:'#/', bell:false, center:true})}
+    <div class="empty" style="margin-top:40px"><div class="em">🔍</div><b>초대 정보를 찾을 수 없어요</b>
+    <p class="desc">링크가 올바른지 확인해주세요.<br>이 시연 버전은 데이터를 브라우저에 저장하므로,<br>같은 기기·브라우저에서 만든 모임만 참여할 수 있어요.</p></div>
+    <button class="btn s" onclick="go('#/')">홈으로</button></div>`;
+  const joined = isMember(m);
+  return `<div class="screen nonav">${header({title:'초대 링크 접속', back:'#/', bell:false, center:true})}
+  <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${I('users',44)}</div></div>
+  <div class="ttl">${esc(m.name)}에 초대되었어요!</div><p class="desc">${joined?'이미 참여 중인 모임이에요.':'아래 정보를 확인하고,<br>참여 여부를 선택해주세요.'}</p></div>
+  <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${I('calp',30)}</div>
+   <div><h3 style="font-size:16px">${esc(m.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${esc(m.desc||'')}</div></div></div>
+   <div class="hr"></div>
+   <div class="meta" style="font-size:13px">${I('pin',15)} ${esc(m.place||'장소 미정')}</div>
+   <div class="meta" style="font-size:13px">${I('cal',15)} ${m.confirmed?`${fDot(m.confirmed.date)} ${fT(m.confirmed.time)}`:`일정 등록 기간 ${fShort(m.periodStart)} ~ ${fShort(m.periodEnd)}`}</div>
+   <div class="meta" style="font-size:13px">${I('users',15)} ${m.members.length}명 (${m.members.map(pname).map(esc).join(' ')})</div></div>
+  <div style="height:8px"></div>
+  ${joined?`<button class="btn p" onclick="go('#/meeting/${m.id}')">모임방 입장하기</button>`:
+   `<button class="btn p" onclick="joinMeeting('${m.id}')">참여하기</button><button class="btn o" onclick="go('#/')">참여 취소</button>`}
+  </div>`;
+};
+function joinMeeting(id){
+  const m = M(id); if(!m.members.includes('me')) m.members.push('me');
+  S.notices.forEach(n=>{ if(n.link==='#/join/'+m.code) n.read = true; });
+  m.chat.push({who:'sys', text:`${S.user.name}님이 모임에 참여했어요.`, t:Date.now()});
+  save(); go('#/joined/'+m.id);
+}
+
+/* 6. 모임 참여 완료 */
+R.joined = id => { const m = M(id); if(!m) return notFound();
+  return `<div class="screen nonav">${header({title:'모임 참여 완료', bell:false, center:true})}
+  <div class="center" style="margin:16px 0 24px"><div class="blob"><div class="okcircle">${I('check',40,'stroke-width:3')}</div></div>
+  <div class="ttl">모임 참여가 완료되었어요!</div><p class="desc">이제 ${esc(m.name)} 모임의<br>멤버가 되셨어요.</p></div>
+  <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${I('calp',30)}</div>
+   <div><h3 style="font-size:16px">${esc(m.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${esc(m.desc||'')}</div></div></div>
+   <div class="hr"></div>
+   <div class="meta">${I('pin',15)} ${esc(m.place||'장소 미정')}</div><div class="meta">${I('cal',15)} ${when(m)}</div><div class="meta">${I('users',15)} ${m.members.length}명</div></div>
+  <div class="sec" style="margin-top:18px;font-size:13.5px"><span class="bar"></span>참여자 목록</div>
+  <div class="row" style="justify-content:center;gap:12px;margin-bottom:24px">${m.members.map(i=>`<div class="center">${av(i,50)}<div class="tiny" style="margin-top:4px">${esc(pname(i))}</div></div>`).join('')}</div>
+  <button class="btn p" onclick="go('#/meeting/${m.id}')">모임방 입장하기</button></div>`;
+};
+
+/* 7. 모임 상세 홈 */
+R.meeting = id => { const m = M(id); if(!m) return notFound();
+  if(!isMember(m)) return R.join(m.code);
+  const sub = m.members.filter(k=>m.avail[k]).length, tot = m.members.length, pct = tot?Math.round(sub/tot*100):0;
+  const C = 2*Math.PI*36;
+  const total = m.expenses.reduce((a,e)=>a+e.amount,0);
+  return `<div class="screen">${header({title:'<span class="logo">MEETPICK</span>', back:'#/meetings'})}
+  ${mhead(m)}
+  <div class="card"><div class="sec" style="flex-wrap:wrap">${I('cal',18,'color:var(--mint)')} 실시간 참여 현황 & 일정 등록 현황
+   <span class="chip" style="margin-left:auto;height:26px;font-size:11.5px">${m.confirmed?'일정 확정 완료':`등록 기간 ~${fShort(m.periodEnd)}`}</span></div>
+   <div class="row" style="gap:16px"><div class="ring"><svg width="88" height="88" viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" stroke="#e5f3ee" stroke-width="9" fill="none"/>
+    <circle cx="44" cy="44" r="36" stroke="var(--mint)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 44 44)"/></svg><b>${pct}%</b></div>
+    <div><b style="font-size:20px">${sub}명 / ${tot}명</b><div class="muted" style="font-size:12.5px;margin-top:3px">일정 등록했어요!</div>
+    <div class="tiny" style="margin-top:8px">${m.confirmed?`확정: ${fD(m.confirmed.date)} ${fT(m.confirmed.time)}`:m.candidates.length?`현재 ${tot}명 중 ${sub}명이 가능 날짜를 제출했어요`:'아직 일정 후보가 등록되지 않았어요'}</div></div></div>
+   <div class="hr"></div>
+   <div class="members">${m.members.map(k=>`<div><div class="mwrap">${av(k,56)}${k===m.owner?`<span class="crown">${I('crown',11,'fill:#fff;stroke:none')}</span>`:''}</div>
+    <div class="nm ${k===m.owner?'own':''}">${esc(pname(k))}${k===m.owner?'<br><span class="tiny" style="color:var(--mint)">(방장)</span>':''}</div>
+    <div class="tiny">${m.avail[k]?'✓ 등록':'미등록'}</div></div>`).join('')}</div>
+   ${m.members.length<2?`<button class="btn s" style="margin-top:12px;height:44px" onclick="go('#/invite/${m.id}')">${I('share',17)} 참여자 초대하기</button>`:''}
+  </div>
+  <div class="card"><div class="sec"><span class="bar"></span>모임 정보</div>
+   <div class="inforow"><span class="k">${I('cal',15)} 날짜</span>${m.confirmed?`${fDot(m.confirmed.date)} ${fT(m.confirmed.time)}`:'조율 중'}</div>
+   <div class="inforow"><span class="k">${I('pin',15)} 장소</span>${esc(m.place||'미정')}</div>
+   <div class="inforow"><span class="k">${I('file',15)} 소개</span>${esc(m.desc||'-')}</div>
+   ${total?`<div class="inforow"><span class="k">${I('won',15)} 지출</span>${won(total)}원 ${m.settled?'<span class="badge nodot">정산 완료</span>':''}</div>`:''}
+  </div>
+  <div class="btns2"><button class="btn o" onclick="go(scheduleRoute('${m.id}'))">${I('cal',18,'color:var(--mint)')} 일정 관리 ${I('chev',15)}</button>
+   <button class="btn o" onclick="go('#/settle/${m.id}')">${I('won',18,'color:var(--mint)')} 정산 관리 ${I('chev',15)}</button></div>
+  <div class="btns2" style="margin-top:10px"><button class="btn s" onclick="go('#/chat/${m.id}')">${I('chat',18)} 모임 채팅방</button>
+   <button class="btn s" onclick="go('#/invite/${m.id}')">${I('share',18)} 초대하기</button></div>
+  ${m.status==='active'&&m.confirmed&&m.owner==='me'?`<button class="demo" onclick="finishMeeting('${m.id}')">모임을 '완료' 상태로 변경하기</button>`:''}
+  </div>${nav('meet')}`;
+};
+function scheduleRoute(id){ const m = M(id);
+  if(m.confirmed) return '#/confirmed/'+id;
+  if(!m.candidates.length) return '#/candidates/'+id;
+  if(!m.avail.me) return '#/avail/'+id;
+  return '#/common/'+id;
+}
+function finishMeeting(id){ const m = M(id); m.status = 'done'; save(); toast('모임이 완료 처리되었어요.'); rerender(); }
+
+/* 8. 일정 후보 설정 */
+R.candidates = id => { const m = M(id); if(!m) return notFound();
+  if(!ui.cal || ui.calFor!=='c'+id){ ui.cal = m.periodStart.slice(0,7); ui.calFor = 'c'+id; ui.cands = [...m.candidates]; }
+  const cls = s => { if(s<m.periodStart || s>m.periodEnd) return 'dis'; return 'can ' + (ui.cands.includes(s)?'sel':''); };
+  const sorted = ui.cands.slice().sort();
+  return `<div class="screen">${header({title:'일정', back:'#/meeting/'+m.id})}
+  ${mhead(m)}
+  <div class="card"><div class="sec"><span class="bar"></span>일정 후보 설정</div>
+   <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">일정 등록 기간(${fShort(m.periodStart)} ~ ${fShort(m.periodEnd)}) 중 모임에서 논의할 날짜를 선택하세요!</p>
+   ${calendar(ui.cal, cls, 'toggleCand')}
+   <div class="legend"><span><i style="background:var(--mint)"></i>선택한 날짜</span><span><i style="background:#e3ebe8"></i>등록 기간 외</span></div></div>
+  <div class="card"><div class="between" style="margin-bottom:10px"><b style="font-size:14px">선택한 날짜 (${sorted.length}개)</b>
+   ${sorted.length?`<button class="mini" onclick="ui.cands=[];rerender()">${I('trash',13)} 전체 삭제</button>`:''}</div>
+   <div class="chips">${sorted.length?sorted.map(s=>`<span class="chip">${fD(s)} ${fT(m.defaultTime)}<button class="x" onclick="toggleCand('${s}')">${I('x',13)}</button></span>`).join(''):'<span class="tiny">달력에서 날짜를 눌러 후보를 추가하세요</span>'}</div>
+   <div class="between" style="margin-top:14px"><b style="font-size:13.5px">기본 모임 시간</b>
+    <select class="inp" style="width:140px;height:40px" onchange="M('${m.id}').defaultTime=this.value;save();rerender()">${timeOpts().map(t=>`<option value="${t}" ${t===m.defaultTime?'selected':''}>${fT(t)}</option>`).join('')}</select></div></div>
+  <button class="btn p" ${sorted.length?'':'disabled'} onclick="saveCands('${m.id}')">${I('check',18)} 일정 후보 등록하기</button>
+  </div>${nav('meet')}`;
+};
+const timeOpts = () => { const a=[]; for(let h=6;h<=22;h++){ a.push(`${String(h).padStart(2,'0')}:00`); if(h<22) a.push(`${String(h).padStart(2,'0')}:30`); } return a; };
+function toggleCand(s){ const i = ui.cands.indexOf(s); i<0 ? ui.cands.push(s) : ui.cands.splice(i,1); rerender(); }
+function saveCands(id){
+  const m = M(id); m.candidates = ui.cands.slice().sort();
+  for(const k in m.avail) m.avail[k].dates = m.avail[k].dates.filter(d=>m.candidates.includes(d));
+  notice('schedule', `「${m.name}」 일정 후보가 등록됐어요`, `${m.candidates.length}개의 날짜 중 가능한 날을 선택해주세요`, '#/avail/'+m.id);
+  save(); ui.calFor = null; toast('일정 후보가 참여자들에게 공유되었어요!'); go('#/avail/'+id);
+}
+
+/* 9. 개인별 가능 날짜 입력 */
+R.avail = id => { const m = M(id); if(!m) return notFound();
+  if(!m.candidates.length) return R.candidates(id);
+  if(ui.calFor!=='a'+id){ const mine = m.avail.me; ui.sel = mine?[...mine.dates]:[]; ui.time = mine?.time || m.defaultTime; ui.ampm = +ui.time.slice(0,2)<12?'am':'pm'; ui.cal = m.candidates[0].slice(0,7); ui.calFor = 'a'+id; }
+  const cls = s => m.candidates.includes(s) ? 'can ' + (ui.sel.includes(s)?'sel':'cand') : 'dis';
+  const times = ui.ampm==='am' ? ['07:00','07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30'] : ['12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'];
+  const sel = ui.sel.slice().sort();
+  return `<div class="screen">${header({title:'<span class="logo">MEETPICK</span>', back:'#/meeting/'+m.id})}
+  ${mhead(m)}
+  <div class="card"><div class="sec">${I('cal',18,'color:var(--mint)')} 개인별 가능 날짜 입력</div>
+   <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">모임에서 등록한 날짜 중, 참석 가능한 날짜를 선택해주세요!</p>
+   <b style="font-size:13px">일정 후보 확인</b>
+   <div class="hscroll" style="margin:8px 0 16px">${m.candidates.map(s=>`<button class="tchip ${ui.sel.includes(s)?'on':''}" style="height:46px;line-height:1.25;font-size:12.5px" onclick="toggleAvail('${s}')">${fD(s).replace(' (','<br>(')}</button>`).join('')}</div>
+   <div class="between"><b style="font-size:13px">가능 날짜 선택</b><span class="tiny">후보 날짜만 선택할 수 있어요</span></div><div style="height:8px"></div>
+   ${calendar(ui.cal, cls, 'toggleAvail')}
+   <div class="legend"><span><i style="background:var(--mint)"></i>참석 가능</span><span><i style="background:var(--mint-l)"></i>후보 날짜(미선택 = 참석 불가)</span></div>
+   <div class="hr"></div>
+   <div class="between" style="margin-bottom:8px"><b style="font-size:13px">${I('checkC',15,'color:var(--mint);vertical-align:-3px')} 선택 현황</b><span class="tiny">${sel.length}개 선택됨</span></div>
+   <div class="chips">${sel.length?sel.map(s=>`<span class="chip">${fD(s)}<button class="x" onclick="toggleAvail('${s}')">${I('x',13)}</button></span>`).join(''):'<span class="tiny">참석 가능한 날짜가 없으면 그대로 제출해도 괜찮아요</span>'}</div>
+   <div class="hr"></div>
+   <div class="between" style="margin-bottom:10px"><b style="font-size:13px">${I('clock',15,'color:var(--mint);vertical-align:-3px')} 참석 가능 시간 선택</b>
+    <div class="seg"><button class="${ui.ampm==='am'?'on':''}" onclick="ui.ampm='am';rerender()">오전</button><button class="${ui.ampm==='pm'?'on':''}" onclick="ui.ampm='pm';rerender()">오후</button></div></div>
+   <div class="hscroll">${times.map(t=>`<button class="tchip ${ui.time===t?'on':''}" onclick="ui.time='${t}';rerender()">${t.replace(/^(\d\d)/,h=>String(+h%12||12).padStart(2,'0'))}</button>`).join('')}</div>
+   <p class="tiny" style="margin-top:6px">선택한 시간: ${fT(ui.time)}</p>
+  </div>
+  <div class="btns2"><button class="btn o" onclick="ui.calFor=null;rerender();toast('저장된 내용으로 되돌렸어요.')">${I('edit',17)} 수정하기</button>
+   <button class="btn p" onclick="submitAvail('${m.id}')">${I('check',18)} 제출하기</button></div>
+  <p class="tiny center" style="margin-top:10px">${I('info',13,'vertical-align:-2px')} 제출 후에도 수정이 가능합니다.</p>
+  ${m.avail.me?`<button class="demo" onclick="go('#/common/${m.id}')">공통 일정 확인하러 가기 →</button>`:''}
+  </div>${nav('meet')}`;
+};
+function toggleAvail(s){ const i = ui.sel.indexOf(s); i<0 ? ui.sel.push(s) : ui.sel.splice(i,1); rerender(); }
+function submitAvail(id){ const m = M(id); m.avail.me = {dates:ui.sel.slice().sort(), time:ui.time}; save(); ui.calFor = null; toast('가능한 날짜가 모임에 제출되었어요!'); go('#/common/'+id); }
+
+/* 10. 공통 일정 확인 */
+function counts(m){ return m.candidates.map(s=>({s, n:m.members.filter(k=>m.avail[k]?.dates.includes(s)).length})); }
+R.common = id => { const m = M(id); if(!m) return notFound();
+  if(!m.candidates.length) return R.candidates(id);
+  const cs = counts(m), tot = m.members.length, max = Math.max(...cs.map(c=>c.n));
+  const all = cs.filter(c=>c.n===tot);
+  if(!ui.pick || ui.pickFor!==id || !m.candidates.includes(ui.pick)){ ui.pick = (all[0]||cs.find(c=>c.n===max)).s; ui.pickFor = id; }
+  const times = m.members.map(k=>m.avail[k]?.time).filter(Boolean);
+  const freq = {}; times.forEach(t=>freq[t]=(freq[t]||0)+1);
+  const bestTime = Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0] || m.defaultTime;
+  ui.pickTime = ui.pickTime && ui.pickFor===id && ui._pt ? ui.pickTime : bestTime;
+  const pickC = cs.find(c=>c.s===ui.pick);
+  const unsubmitted = m.members.filter(k=>!m.avail[k]);
+  const cols = `grid-template-columns:repeat(${Math.min(cs.length,5)},1fr)`;
+  return `<div class="screen">${header({title:'일정', back:'#/meeting/'+m.id})}
+  ${mhead(m)}
+  <div class="card"><div class="sec"><span class="bar"></span>공동 일정 확인</div>
+   <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">모든 참여자가 참석할 수 있는 날짜를 확인하고, 최종 일정을 선택하세요!</p>
+   <b style="font-size:13px">${I('cal',15,'color:var(--mint);vertical-align:-3px')} 날짜별 참여 현황</b>
+   <div class="cntrow" style="${cols};margin-top:10px">${cs.map(c=>`<div class="cntcell ${c.n===tot?'all':''} ${c.s===ui.pick?'pick':''}" onclick="ui.pick='${c.s}';rerender()"><small>${fShort(c.s)}<br>(${DOW[pd(c.s).getDay()]})</small><b>${c.n}명</b>${c.n===tot?'<span class="badge nodot" style="margin-top:5px;font-size:10px">모두 가능</span>':''}</div>`).join('')}</div>
+   <p class="tiny" style="margin-top:8px">날짜를 눌러 최종 일정으로 선택할 수 있어요</p></div>
+  <div class="card"><div class="sec" style="font-size:13.5px">${I('users',16,'color:var(--mint)')} 참여자별 일정표</div>
+   <div style="overflow-x:auto"><table class="tbl"><tr><th></th>${m.candidates.map(s=>`<th>${fShort(s)}<br>(${DOW[pd(s).getDay()]})</th>`).join('')}</tr>
+   ${m.members.map(k=>`<tr><td><div class="row" style="gap:6px">${av(k,26)}<span style="white-space:nowrap">${esc(pname(k))}</span></div></td>${m.candidates.map(s=>`<td>${!m.avail[k]?'<span class="tiny">-</span>':m.avail[k].dates.includes(s)?`<span class="ok">${I('checkC',18)}</span>`:`<span class="nok">${I('x',16)}</span>`}</td>`).join('')}</tr>`).join('')}</table></div>
+   <div class="legend"><span class="ok">✓</span> 참석 가능 <span class="nok">✕</span> 참석 불가 <span>-</span> 미제출</div>
+   ${unsubmitted.length?`<p class="tiny center" style="margin-top:8px">아직 제출하지 않은 사람: ${unsubmitted.map(pname).map(esc).join(', ')}</p>`:''}</div>
+  <div class="card tint"><div class="between"><b style="font-size:13.5px">${I('checkC',16,'color:var(--mint);vertical-align:-3px')} ${all.length?'공통 가능 날짜':'선택한 날짜'}</b>
+   <button class="chip" style="height:26px;font-size:11.5px" onclick="go('#/avail/${m.id}')">내 날짜 수정 ${I('chev',12)}</button></div>
+   <div style="margin-top:8px;font-size:14px">${I('cal',15,'vertical-align:-2px;color:var(--sub)')} <b>${fD(ui.pick)}</b>
+    <select style="border:0;background:transparent;font-weight:700;color:var(--mint-dd)" onchange="ui.pickTime=this.value;ui._pt=1">${timeOpts().map(t=>`<option value="${t}" ${t===ui.pickTime?'selected':''}>${fT(t)}</option>`).join('')}</select>
+    <span class="tiny">(${pickC.n===tot?'모든 참여자 가능':`${tot}명 중 ${pickC.n}명 가능`})</span></div></div>
+  <button class="btn p" onclick="confirmDate('${m.id}')">${I('check',18)} 이 날짜로 일정 확정하기</button>
+  <p class="tiny center" style="margin-top:10px">${I('info',13,'vertical-align:-2px')} 일정은 확정 후에도 수정이 가능합니다.</p>
+  <button class="demo" onclick="ui.calFor=null;go('#/candidates/${m.id}')">일정 후보 날짜 수정하기</button>
+  </div>${nav('meet')}`;
+};
+function confirmDate(id){ const m = M(id); m.confirmed = {date:ui.pick, time:ui.pickTime}; ui._pt = 0; save(); go('#/confirmed/'+id); }
+
+/* 11. 최종 일정 확정 */
+R.confirmed = id => { const m = M(id); if(!m) return notFound();
+  if(!m.confirmed) return R.common(id);
+  const ok = m.members.filter(k=>!m.avail[k] || m.avail[k].dates.includes(m.confirmed.date));
+  const allOk = ok.length===m.members.length;
+  return `<div class="screen">${header({title:'일정', back:'#/meeting/'+m.id})}
+  ${mhead(m)}
+  <div class="card center"><div class="okcircle" style="width:46px;height:46px;margin:0 auto">${I('check',24,'stroke-width:3')}</div>
+   <b style="display:block;font-size:16.5px;margin-top:10px">최종 일정이 확정되었습니다!</b>
+   <p class="muted" style="font-size:12.5px;margin-top:5px">모든 참여자와 함께하는 ${esc(m.name)},<br>이제 곧 만나요!</p></div>
+  <div class="card"><div class="sec" style="font-size:14px"><span class="bar"></span>선택 일정 확인</div>
+   <div style="background:var(--mint-ll);border-radius:14px;padding:13px 14px">
+    <div class="row" style="font-weight:700">${I('cal',17,'color:var(--mint)')} ${pd(m.confirmed.date).getFullYear()}년 ${fD(m.confirmed.date)} ${fT(m.confirmed.time)}</div>
+    <div class="row" style="margin-top:7px;font-size:13.5px">${I('pin',17,'color:var(--mint)')} ${esc(m.place||'장소 미정')}</div></div></div>
+  <div class="card"><div class="sec" style="font-size:14px"><span class="bar"></span>참여 현황</div>
+   <div class="members">${m.members.map(k=>`<div><div class="mwrap">${av(k,52)}${ok.includes(k)?`<span class="crown" style="top:auto;bottom:-2px">${I('check',11,'stroke-width:3')}</span>`:''}</div><div class="nm">${esc(pname(k))}</div></div>`).join('')}</div>
+   <div class="chip" style="width:100%;justify-content:center;margin-top:12px">${I('checkC',15)} ${allOk?`${m.members.length}명 모두 참석 가능합니다!`:`${m.members.length}명 중 ${ok.length}명 참석 가능`}</div></div>
+  <button class="btn p" onclick="finalize('${m.id}')">확정 완료</button>
+  <button class="btn o" onclick="changeDate('${m.id}')">${I('refresh',17)} 일정 변경</button>
+  <p class="tiny center" style="margin-top:10px">${I('info',13,'vertical-align:-2px')} 일정이 확정되어 모든 참여자에게 공유되었습니다.</p>
+  </div>${nav('meet')}`;
+};
+function finalize(id){ const m = M(id);
+  if(!m._notified){ notice('schedule', `「${m.name}」 일정이 확정됐어요`, `${fD(m.confirmed.date)} ${fT(m.confirmed.time)}`, '#/meeting/'+m.id); m._notified = true;
+    m.chat.push({who:'sys', text:`📅 일정이 ${fD(m.confirmed.date)} ${fT(m.confirmed.time)}로 확정되었어요.`, t:Date.now()}); }
+  save(); toast('일정이 저장되었어요!'); go('#/meeting/'+id);
+}
+function changeDate(id){ const m = M(id); m.confirmed = null; m._notified = false; save(); toast('일정을 다시 조율해요.'); go('#/common/'+id); }
+
+/* 12~13. 모임 채팅방 + AI 대화 정리 실행 */
+R.chat = id => { const m = M(id); if(!m) return notFound();
+  let last = '';
+  const msgs = m.chat.map(c=>{
+    const day = new Date(c.t).toDateString(); let sep = '';
+    if(day!==last){ last = day; const d = new Date(c.t); sep = `<div class="dsep"><span>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일</span></div>`; }
+    if(c.who==='sys') return sep + `<div class="dsep"><span style="background:#fff;border:1px solid var(--line)">${esc(c.text)}</span></div>`;
+    const me = c.who==='me';
+    return sep + `<div class="msg ${me?'me':''}">${me?'':av(c.who,36)}<div style="${me?'text-align:right':''}">${me?'':`<div class="nm">${esc(pname(c.who))}</div>`}<div class="row" style="align-items:flex-end;gap:6px;${me?'flex-direction:row-reverse':''}"><div class="bub" style="text-align:left">${esc(c.text)}</div><span class="tm">${fClock(c.t)}</span></div></div></div>`;
+  }).join('');
+  const ai = ui.ai && ui.aiFor===id;
+  const st = ui.aiStep||0;
+  return `<div class="screen" style="padding-bottom:${ai?330:200}px">${header({title:'모임 채팅방', back:'#/meeting/'+m.id, center:true})}
+  <div class="card tint"><div class="mcard">${thumb(m,56)}<div><h3 style="font-size:16px">${esc(m.name)} ${badge(m)}</h3>
+   <div class="meta">${I('pin',13)} ${esc(m.place||'장소 미정')}</div><div class="meta">${I('cal',13)} ${when(m)}</div></div></div>
+   <div class="hr"></div><div class="between"><span class="muted" style="font-size:12.5px">${I('users',14,'vertical-align:-2px')} 참여자 ${m.members.length}명</span>
+   <div class="row" style="gap:6px">${m.members.slice(0,5).map(k=>`<div class="center">${av(k,30)}<div style="font-size:9.5px;color:var(--sub);margin-top:2px">${esc(pname(k))}</div></div>`).join('')}</div></div></div>
+  <div class="msgs" id="msgs">${msgs || '<div class="empty"><div class="em">💬</div>첫 메시지를 남겨보세요!</div>'}</div>
+  </div>
+  <div class="chatbar">
+   ${ai?`<div class="aipanel"><div class="between"><b style="font-size:14px;color:var(--mint-dd)">${I('spark',16,'vertical-align:-3px')} AI가 대화 내용을 정리하고 있어요!</b><button onclick="cancelAI()">${I('x',18,'color:var(--sub)')}</button></div>
+    <p class="tiny" style="margin-top:4px">모임의 주요 정보와 결정 사항을 분석하고 있습니다.</p>
+    <div class="steps">${['채팅 내용 분석','주요 의견 추출','결정 사항 정리'].map((t,i)=>`<div class="step ${i<st?'done':i===st?'cur':''}"><i></i>${t}</div>`).join('')}</div>
+    <div class="prog"><div style="width:${Math.min(100,st*33+18)}%"></div></div></div>`
+    :`<button class="aibtn" onclick="runAI('${m.id}')" ${m.chat.filter(c=>c.who!=='sys').length?'':'disabled style="opacity:.5"'}>${I('spark',16)} AI 대화 정리</button>`}
+   <div class="chatin"><input id="chatIn" placeholder="메시지를 입력하세요" maxlength="300" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendMsg('${m.id}')"><button class="sendb" onclick="sendMsg('${m.id}')">${I('send',19)}</button></div>
+   <p class="tiny center" style="margin-top:6px">${m.confirmed?`${I('refresh',12,'vertical-align:-2px')} 일정이 확정되어 모든 참여자에게 공유되었습니다.`:'일정 조율이 진행 중이에요.'}</p>
+  </div>${nav('meet')}`;
+};
+const REPLIES = ['좋아요! 👍','확인했어요~','오 그거 좋다!','네네 그렇게 해요 ㅎㅎ','완전 찬성이에요!','알겠어요 🙂','그럼 그날 봬요!'];
+function sendMsg(id){
+  const inp = $('#chatIn'); const v = inp.value.trim(); if(!v) return;
+  const m = M(id); m.chat.push({who:'me', text:v, t:Date.now()}); save(); rerender(); scrollChat(); $('#chatIn').focus();
+  const others = m.members.filter(k=>k!=='me');
+  if(others.length){ setTimeout(()=>{ const w = others[Math.floor(Math.random()*others.length)];
+    m.chat.push({who:w, text:REPLIES[Math.floor(Math.random()*REPLIES.length)], t:Date.now()}); save();
+    if(location.hash==='#/chat/'+id){ const keep = $('#chatIn')?.value; rerender(); if($('#chatIn')){ $('#chatIn').value = keep||''; } scrollChat(); } }, 1200+Math.random()*900); }
+}
+function scrollChat(){ window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}); }
+function runAI(id){
+  ui.ai = true; ui.aiFor = id; ui.aiStep = 0; rerender(); scrollChat();
+  clearInterval(ui.aiT);
+  ui.aiT = setInterval(()=>{ ui.aiStep++; if(ui.aiStep>=3){ clearInterval(ui.aiT); M(id).summary = summarize(M(id)); save(); setTimeout(()=>{ ui.ai=false; go('#/ai/'+id); }, 450); } if(location.hash==='#/chat/'+id) rerender(); }, 900);
+}
+function cancelAI(){ clearInterval(ui.aiT); ui.ai = false; rerender(); }
+
+/* AI 요약 (규칙 기반 분석) */
+const ITEMS = ['돗자리','간식','음료','음식','도시락','과자','치킨','피자','고기','술','맥주','생수','텐트','의자','보드게임','케이크','선물','블루투스 스피커','스피커','카메라','커피','과일','김밥','떡볶이','쓰레기봉투','물티슈','담요'];
+function summarize(m){
+  const msgs = m.chat.filter(c=>c.who!=='sys');
+  const text = msgs.map(c=>c.text).join(' ');
+  const mentioned = ITEMS.filter(it=>text.includes(it)).filter((it,_,arr)=>!(it==='스피커' && arr.includes('블루투스 스피커')));
+  const assign = {};
+  msgs.forEach(c=>{ if(/\?/.test(c.text)) return; if(!/(챙겨|챙길|준비할|준비해|가져갈|가져올|사갈|살게|사 올|사올|맡을|담당)/.test(c.text)) return;
+    mentioned.forEach(it=>{ if(c.text.includes(it) && !assign[it]) assign[it] = c.who; }); });
+  let places = [...new Set((text.match(/[가-힣A-Za-z0-9]+(?:공원|역|입구|출구|카페|식당|해수욕장|국립공원|광장|터미널)/g)||[]))];
+  places = places.filter(p=>!(m.place||'').includes(p) && !places.some(q=>q!==p && q.includes(p))).slice(0,3);
+  const times = [...new Set((text.match(/\d{1,2}월\s?\d{1,2}일|\d{1,2}일\([월화수목금토일]\)|\d{1,2}시(?:\s?\d{1,2}분)?/g)||[]))].slice(0,3);
+  const place = m.place || places[0];
+  const sched = m.confirmed ? `${pd(m.confirmed.date).getFullYear()}년 ${fD(m.confirmed.date)} ${fT(m.confirmed.time)}` : (times.length ? times.join(', ') + ' 언급 (미확정)' : '일정 조율 진행 중');
+  const unassigned = mentioned.filter(it=>!assign[it]);
+  const summary = `${place?place+'에서 ':''}${m.name} 모임을 진행하기로 하고, ${m.confirmed?'모임 일정과 장소를 확정했으며':'일정은 투표로 조율하기로 했으며'}${mentioned.length?` ${mentioned.slice(0,4).join(', ')} 등 준비물에 대해 논의했어요.`:' 모임 세부 사항에 대해 이야기를 나눴어요.'}`;
+  const opinions = [`<b>일정:</b> ${esc(sched)}`];
+  if(place || places.length) opinions.push(`<b>장소:</b> ${esc([...new Set([m.place, ...places].filter(Boolean))].join(', '))}`);
+  if(mentioned.length) opinions.push(`<b>준비물:</b> ${esc(mentioned.join(', '))}`);
+  opinions.push(`<b>대화 참여:</b> ${new Set(msgs.map(c=>c.who)).size}명 · 메시지 ${msgs.length}개`);
+  const decided = [];
+  if(m.confirmed) decided.push(`<b>모임 일정:</b> ${esc(sched)}`);
+  if(m.place) decided.push(`<b>장소:</b> ${esc(m.place)}`);
+  decided.push(`<b>참여 인원:</b> ${m.members.length}명`);
+  Object.entries(assign).forEach(([it,w])=>decided.push(`<b>${esc(it)}:</b> ${esc(pname(w))} 담당`));
+  const pending = [];
+  if(!m.confirmed) pending.push('최종 모임 날짜가 아직 확정되지 않았어요. 가능 날짜 제출을 완료해주세요.');
+  if(unassigned.length) pending.push(`준비물(${unassigned.join(', ')})을 누가 챙길지 아직 정해지지 않았어요.`);
+  if(mentioned.length && !m.expenses.length) pending.push('준비물 구매 비용 분담에 대해 추가 논의가 필요해요.');
+  const unanswered = msgs.filter((c,i)=>/\?$/.test(c.text.trim()) && i===msgs.length-1);
+  unanswered.forEach(c=>pending.push(`"${c.text.slice(0,40)}" 질문에 대한 답변이 필요해요.`));
+  return {summary, opinions, decided, pending, at:Date.now()};
+}
+
+/* 14. AI 정리 결과 */
+R.ai = id => { const m = M(id); if(!m) return notFound();
+  const s = m.summary || (m.summary = summarize(m));
+  const blk = (ic, t, items, warn) => `<div class="card ai ${warn?'warn':''}"><h4><span class="ico">${I(ic,17)}</span>${t}</h4>${Array.isArray(items)?`<ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p style="font-size:13.5px;line-height:1.6">${esc(items)}</p>`}</div>`;
+  return `<div class="screen">${header({title:'AI 정리 결과', back:'#/chat/'+m.id, center:true})}
+  <div class="card tint"><div class="row" style="gap:14px"><div class="bigico" style="width:54px;height:54px;border-radius:16px">${I('bot',30)}</div>
+   <div><b style="font-size:14.5px;line-height:1.45">채팅 내용을 분석해<br>${esc(m.name)} 모임 내용을 정리했어요!</b><div class="tiny" style="margin-top:4px">주요 논의 내용을 한눈에 확인해보세요.</div></div></div></div>
+  ${blk('file','대화 요약', s.summary)}
+  ${blk('chat','주요 의견', s.opinions)}
+  ${blk('checkC','결정 사항', s.decided)}
+  ${blk('clock','미결정 사항', s.pending.length?s.pending.map(esc):['모든 사항이 정리되었어요! 🎉'], true)}
+  <p class="tiny center" style="margin:-2px 0 12px">${new Date(s.at).toLocaleString('ko-KR')} 기준 · 채팅 내용을 규칙 기반으로 분석했어요</p>
+  <button class="btn p" onclick="go('#/chat/${m.id}')">${I('arrowL',18)} 채팅방 돌아가기</button>
+  </div>${nav('meet')}`;
+};
+
+/* 15. 정산 메인 */
+function settleStep(m){ if(m.settled) return 4; if(m._shared) return 4; if(m._viewed) return 3; if(m.expenses.length) return 2; return 0; }
+R.settle = id => { const m = M(id); if(!m) return notFound();
+  const total = m.expenses.reduce((a,e)=>a+e.amount,0), st = settleStep(m);
+  return `<div class="screen">${header({logo:true})}
+  <div class="sublnk"><button onclick="go('#/meeting/${m.id}')">${I('arrowL',19)}</button>정산</div>
+  ${mhead(m)}
+  <div class="card tint"><div class="total"><div><div class="row muted" style="font-size:13px;gap:6px">${I('wallet',17,'color:var(--mint)')} 전체 지출 금액</div><b>${won(total)}<small>원</small></b></div>
+   <div style="font-size:46px">💰</div></div></div>
+  <div class="card"><div class="sec">${I('file',17,'color:var(--mint)')} 지출 내역 ${m.expenses.length?`<button class="more" onclick="go('#/expenses/${m.id}')">전체보기 ${I('chev',14)}</button>`:''}</div>
+   ${m.expenses.length? m.expenses.map(e=>`<div class="listitem"><span class="rnd">${e.round}차</span><div style="flex:1"><b style="font-size:13.5px">${esc(e.store)}</b><div class="tiny">${esc(pname(e.payer))} 결제 · ${e.participants.length}명 부담</div></div><b>${won(e.amount)}원</b></div>`).join('')
+    : `<div class="empty"><div class="em">🧾</div><b style="font-size:13.5px">아직 등록된 지출 내역이 없어요!</b><div class="tiny" style="margin-top:4px">지출을 등록하고 정산을 시작해보세요 :)</div></div>`}</div>
+  <div class="card"><div class="sec">${I('checkC',17,'color:var(--mint)')} 정산 진행 상태 ${m.settled?'<span class="badge" style="margin-left:auto">정산 완료</span>':''}</div>
+   <div class="pstep">${['지출 등록','참여자 확인','정산 계산','결과 공유'].map((t,i)=>`<div class="step ${i<st?'done':i===st?'cur':''}" style="width:70px"><i style="${i===st?'animation:none;border-top-color:var(--mint)':''}"></i>${t}</div>`).join('')}</div></div>
+  <div class="btns2"><button class="btn o" onclick="newExpense('${m.id}')">${I('edit',17,'color:var(--mint)')} 지출 등록</button>
+   <button class="btn p" ${m.expenses.length?'':'disabled'} onclick="go('#/expenses/${m.id}')">${I('list',17)} 정산 결과 보기</button></div>
+  </div>${nav('meet')}`;
+};
+
+/* 16. 지출 등록 */
+let draft = null;
+function makeDraft(id){ const m = M(id);
+  draft = {mid:id, id:null, round: m.expenses.length? Math.min(Math.max(...m.expenses.map(e=>e.round))+1, 9):1, store:'', items:'', amount:'', payer:'me', participants:[...m.members], receipt:null};
+}
+function newExpense(id){ makeDraft(id); go('#/expense/'+id); }
+function editExpense(id, eid){ const e = M(id).expenses.find(x=>x.id===eid); draft = {mid:id, ...JSON.parse(JSON.stringify(e))}; go('#/expense/'+id); }
+R.expense = id => { const m = M(id); if(!m) return notFound();
+  if(!draft || draft.mid!==id) makeDraft(id);
+  const maxR = Math.max(2, ...m.expenses.map(e=>e.round), draft.round);
+  return `<div class="screen">${header({logo:true})}
+  <div class="sublnk"><button onclick="go('#/settle/${m.id}')">${I('arrowL',19)}</button>${draft.id?'지출 수정':'지출 등록'}</div>
+  ${mhead(m)}
+  <div class="card"><div class="sec" style="font-size:14px">${I('camera',17,'color:var(--mint)')} 영수증 사진${draft.receipt?`<label class="more" style="cursor:pointer">${I('refresh',13)} 다시 찍기<input type="file" accept="image/*" capture="environment" hidden onchange="onReceipt(this)"></label>`:''}</div>
+   ${draft.receipt?`<div class="receipt"><img src="${draft.receipt}" alt="영수증"><div><div class="row" style="gap:5px;color:var(--mint-d);font-weight:700;font-size:13px">${I('checkC',16)} 영수증이 등록되었어요</div><p class="tiny" style="margin-top:6px;line-height:1.5">영수증을 보며 아래 항목과 금액을 확인·입력해주세요.<br>(자동 인식(OCR)은 추후 서버 연동 시 지원 예정)</p>
+     <button class="mini del" style="margin-top:8px" onclick="draft.receipt=null;rerender()">${I('trash',12)} 사진 삭제</button></div></div>`
+   :`<label class="uploader">${I('camera',30,'color:var(--mint)')}<div style="font-size:13px;margin-top:6px;font-weight:600">영수증 사진을 등록해주세요</div><div class="tiny">(사진을 선택하거나 촬영할 수 있어요)</div><input type="file" accept="image/*" capture="environment" hidden onchange="onReceipt(this)"></label>`}</div>
+  <div class="card"><div class="field" style="margin-bottom:12px"><label>사용처</label><input class="inp" id="exStore" maxlength="30" value="${esc(draft.store)}" placeholder="예) 동대문엽기떡볶이 여의도점" oninput="draft.store=this.value"></div>
+   <div class="field" style="margin-bottom:0"><label>지출 항목</label><input class="inp" id="exItems" maxlength="60" value="${esc(draft.items)}" placeholder="식사, 음료, 교통비 등 지출 항목을 입력해주세요" oninput="draft.items=this.value"></div></div>
+  <div class="card"><div class="field" style="margin-bottom:0"><label>지출 금액</label><div style="position:relative"><input class="inp" id="exAmt" inputmode="numeric" style="text-align:right;padding-right:34px;font-weight:700;font-size:17px" value="${draft.amount?won(draft.amount):''}" placeholder="금액을 입력해주세요" oninput="onAmt(this)"><span style="position:absolute;right:14px;top:15px;color:var(--sub)">원</span></div></div></div>
+  <div class="card"><div class="sec" style="font-size:14px">${I('cal',17,'color:var(--mint)')} 지출 차수 선택</div>
+   <div class="chips">${Array.from({length:maxR},(_,i)=>i+1).map(r=>`<button class="tchip ${draft.round===r?'on':''}" style="min-width:64px" onclick="draft.round=${r};rerender()">${r}차</button>`).join('')}
+   ${maxR<9?`<button class="tchip" onclick="draft.round=${maxR+1};rerender()">${I('plus',15,'vertical-align:-3px')}</button>`:''}</div></div>
+  <button class="btn p" onclick="toPayer('${m.id}')">다음 단계 ${I('chev',17)}</button>
+  </div>${nav('meet')}`;
+};
+function onAmt(el){ const n = +el.value.replace(/[^\d]/g,'') || 0; draft.amount = n; el.value = n?won(n):''; }
+function onReceipt(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => {
+    const sc = Math.min(1, 600/Math.max(img.width,img.height)); const c = document.createElement('canvas'); c.width = img.width*sc; c.height = img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); draft.receipt = c.toDataURL('image/jpeg',.72); rerender(); toast('영수증 사진이 등록되었어요.'); }; img.src = r.result; };
+  r.readAsDataURL(f);
+}
+function toPayer(id){
+  draft.store = $('#exStore').value.trim(); draft.items = $('#exItems').value.trim();
+  if(!draft.store && !draft.items) return toast('사용처 또는 지출 항목을 입력해주세요.');
+  if(!draft.amount || draft.amount<=0) return toast('지출 금액을 입력해주세요.');
+  if(!draft.store) draft.store = draft.items;
+  go('#/payer/'+id);
+}
+
+/* 17. 결제자 및 참여자 선택 */
+R.payer = id => { const m = M(id); if(!m) return notFound();
+  if(!draft || draft.mid!==id) return R.settle(id);
+  const n = draft.participants.length, share = n?Math.floor(draft.amount/n):0;
+  return `<div class="screen">${header({logo:true})}
+  <div class="sublnk"><button onclick="go('#/expense/${m.id}')">${I('arrowL',19)}</button>결제자 및 참여자 선택</div>
+  <div class="card"><div class="receipt">${draft.receipt?`<img src="${draft.receipt}" alt="" style="width:72px;height:90px">`:`<div class="bigico" style="width:64px;height:64px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${I('receipt',30)}</div>`}
+   <div style="flex:1"><div class="between"><b style="font-size:13.5px">${I('file',15,'vertical-align:-3px;color:var(--mint)')} ${draft.round}차 지출 내역</b>${draft.receipt?'<span class="badge nodot">영수증 등록 완료</span>':''}</div>
+   <div class="muted" style="font-size:12.5px;margin-top:5px">${esc(draft.store)}</div><div class="tiny">${esc(draft.items)}</div>
+   <div class="between" style="margin-top:8px"><span class="tiny">총 지출 금액</span><b style="font-size:18px;color:var(--mint-d)">${won(draft.amount)}원</b></div></div></div></div>
+  <div class="card"><div class="sec" style="font-size:14px">${I('user',17,'color:var(--mint)')} 결제자 선택 (1명)</div>
+   ${m.members.map(k=>`<div class="opt ${draft.payer===k?'on':''}" onclick="draft.payer='${k}';rerender()">${av(k,30)}<span style="font-size:14px">${esc(pname(k))}</span><span class="rd"></span></div>`).join('')}</div>
+  <div class="card"><div class="sec" style="font-size:14px">${I('users',17,'color:var(--mint)')} 비용을 함께 부담할 사람을 선택해주세요.
+   <button class="more" onclick="draft.participants=draft.participants.length===${m.members.length}?[]:[...M('${m.id}').members];rerender()">${n===m.members.length?'전체 해제':'전체 선택'}</button></div>
+   ${m.members.map(k=>`<div class="opt ${draft.participants.includes(k)?'on':''}" onclick="togglePart('${k}')">${av(k,30)}<span style="font-size:14px">${esc(pname(k))}</span><span class="cb">${I('check',14,'stroke-width:3')}</span></div>`).join('')}
+   <div class="between" style="margin-top:8px;padding:0 4px"><span class="tiny">참여 인원</span><b style="color:var(--mint-d);font-size:13.5px">${n}명 선택</b></div></div>
+  <div class="card tint"><div class="between"><b style="font-size:14px">${I('calp',16,'vertical-align:-3px;color:var(--mint)')} 예상 개인 부담액</b><div style="text-align:right"><b style="font-size:22px;color:var(--mint-d)">${won(share)}원</b><div class="tiny">(총 ${won(draft.amount)}원 ÷ ${n}명)</div></div></div>
+   <div class="hr"></div>
+   <div class="between tiny" style="font-size:12.5px"><span>총 지출 금액</span><span>${won(draft.amount)}원</span></div>
+   <div class="between tiny" style="font-size:12.5px;margin-top:4px"><span>부담 참여자</span><span>${n}명</span></div>
+   <div class="between tiny" style="font-size:12.5px;margin-top:4px"><span>1인당 부담액</span><span>${won(share)}원${n&&draft.amount%n?` (+${draft.amount%n}원 단수 조정)`:''}</span></div></div>
+  <button class="btn p" ${n?'':'disabled'} onclick="saveExpense('${m.id}')">${draft.id?'수정 완료':'등록 완료'} ${I('chev',17)}</button>
+  </div>${nav('meet')}`;
+};
+function togglePart(k){ const i = draft.participants.indexOf(k); i<0 ? draft.participants.push(k) : draft.participants.splice(i,1); rerender(); }
+function saveExpense(id){
+  const m = M(id); const {mid, ...e} = draft; e.participants = m.members.filter(k=>e.participants.includes(k));
+  if(e.id){ const i = m.expenses.findIndex(x=>x.id===e.id); m.expenses[i] = e; toast('지출 내역이 수정되었어요.'); }
+  else { e.id = uid(); m.expenses.push(e); toast('지출 내역이 등록되었어요!'); notice('settle', `「${m.name}」에 지출이 등록됐어요`, `${e.store} ${won(e.amount)}원`, '#/expenses/'+m.id); }
+  m.expenses.sort((a,b)=>a.round-b.round); m.settled = false; m._viewed = false; m._shared = false;
+  draft = null; save(); go('#/expenses/'+id);
+}
+
+/* 18. 지출 내역 확인 */
+R.expenses = id => { const m = M(id); if(!m) return notFound();
+  const total = m.expenses.reduce((a,e)=>a+e.amount,0), rounds = [...new Set(m.expenses.map(e=>e.round))].sort((a,b)=>a-b);
+  return `<div class="screen">${header({logo:true})}
+  <div class="sublnk"><button onclick="go('#/settle/${m.id}')">${I('arrowL',19)}</button>지출 내역 확인</div>
+  ${mhead(m)}
+  <div class="card tint"><div class="between"><b style="font-size:14px">전체 지출 금액</b><b style="font-size:22px;color:var(--mint-d)">${won(total)}원</b></div>
+   <div class="hr"></div><div class="btns2" style="font-size:12.5px"><div><span class="tiny">등록된 지출</span><div><b>${m.expenses.length}건</b></div></div><div style="border-left:1px solid #d5eee5;padding-left:12px"><span class="tiny">지출 차수</span><div><b>${rounds.map(r=>r+'차').join(' · ')||'-'}</b></div></div></div></div>
+  ${m.expenses.length? m.expenses.map(e=>`<div class="card exp"><div class="between"><div class="row" style="gap:8px"><span class="rnd">${e.round}차</span><b style="font-size:14px">${esc(e.store)}</b></div><span class="badge nodot">${I('checkC',12)} 등록 완료</span></div>
+    <div class="amt">${won(e.amount)}<small style="font-size:14px">원</small></div>
+    <div class="kv"><span class="k">${I('fork',14)} 지출 항목</span><span>${esc(e.items||'-')}</span></div>
+    <div class="kv"><span class="k">${I('user',14)} 결제자</span><span>${esc(pname(e.payer))}</span></div>
+    <div class="kv"><span class="k">${I('users',14)} 부담 참여자</span><span>${e.participants.map(k=>`<span class="minichip">${esc(pname(k))}</span>`).join('')}</span></div>
+    ${e.receipt?`<div class="kv"><span class="k">${I('receipt',14)} 영수증</span><img src="${e.receipt}" style="width:46px;height:56px;object-fit:cover;border-radius:6px;cursor:pointer" onclick="viewImg(this.src)"></div>`:''}
+    <div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px"><button class="mini" onclick="editExpense('${m.id}','${e.id}')">${I('edit',12)} 수정</button><button class="mini del" onclick="delExpense('${m.id}','${e.id}')">${I('trash',12)} 삭제</button></div></div>`).join('')
+   : `<div class="card empty"><div class="em">🧾</div>등록된 지출이 없어요</div>`}
+  <button class="btn o" onclick="newExpense('${m.id}')">${I('plus',17,'color:var(--mint)')} 지출 추가 등록</button>
+  <button class="btn p" ${m.expenses.length?'':'disabled'} onclick="go('#/result/${m.id}')">정산 결과 확인 ${I('chev',17)}</button>
+  </div>${nav('meet')}`;
+};
+function viewImg(src){ modal(`<img src="${src}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px"><button class="btn o" style="margin-top:12px" onclick="closeModal()">닫기</button>`); }
+function delExpense(id, eid){
+  modal(`<h3>지출 내역을 삭제할까요?</h3><p class="muted" style="margin-bottom:18px">삭제한 지출은 정산 계산에서 제외돼요.</p>
+   <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn d" onclick="doDel('${id}','${eid}')">삭제</button></div>`);
+}
+function doDel(id, eid){ const m = M(id); m.expenses = m.expenses.filter(e=>e.id!==eid); m.settled = false; m._viewed = false; save(); closeModal(); toast('삭제되었어요.'); rerender(); }
+
+/* 19. 개인별 정산 결과 */
+function calcSettle(m){
+  const rows = {}; m.members.forEach(k=>rows[k]={id:k, parts:[], owed:0, paid:0});
+  m.expenses.forEach(e=>{
+    const n = e.participants.length; if(!n) return;
+    const base = Math.floor(e.amount/n), r = e.amount - base*n;
+    e.participants.forEach((p,i)=>{ const s = base + (i<r?1:0); if(!rows[p]) rows[p]={id:p,parts:[],owed:0,paid:0}; rows[p].parts.push(s); rows[p].owed += s; });
+    if(!rows[e.payer]) rows[e.payer]={id:e.payer,parts:[],owed:0,paid:0}; rows[e.payer].paid += e.amount;
+  });
+  const list = Object.values(rows).map(r=>({...r, net:r.paid-r.owed}));
+  const cred = list.filter(r=>r.net>0).map(r=>({id:r.id,v:r.net})).sort((a,b)=>b.v-a.v);
+  const debt = list.filter(r=>r.net<0).map(r=>({id:r.id,v:-r.net})).sort((a,b)=>b.v-a.v);
+  const tx = []; let i=0,j=0;
+  while(i<debt.length && j<cred.length){ const v = Math.min(debt[i].v, cred[j].v); if(v>0) tx.push({from:debt[i].id,to:cred[j].id,v}); debt[i].v-=v; cred[j].v-=v; if(!debt[i].v) i++; if(!cred[j].v) j++; }
+  return {list, tx};
+}
+R.result = id => { const m = M(id); if(!m) return notFound();
+  if(!m.expenses.length) return R.settle(id);
+  if(!m._viewed){ m._viewed = true; save(); }
+  const {list, tx} = calcSettle(m), total = m.expenses.reduce((a,e)=>a+e.amount,0);
+  return `<div class="screen">${header({logo:true})}
+  <div class="sublnk"><button onclick="go('#/expenses/${m.id}')">${I('arrowL',19)}</button>정산 결과</div>
+  ${mhead(m)}
+  <div class="card tint stat3"><div><div class="tiny">전체 지출 금액</div><b style="font-size:21px;color:var(--mint-d)">${won(total)}<small style="font-size:13px">원</small></b></div>
+   <div><div class="tiny">등록된 지출</div><b style="font-size:18px">${m.expenses.length}<small style="font-size:12px">건</small></b></div>
+   <div><div class="tiny">참여 인원</div><b style="font-size:18px">${list.length}<small style="font-size:12px">명</small></b></div></div>
+  <div class="sec" style="margin:6px 2px 10px">${I('users',18,'color:var(--mint)')} 개인별 정산 결과</div>
+  <div class="card" style="padding:4px 14px">${list.map(r=>`<div class="person">${av(r.id,40)}<div style="flex:1;min-width:0"><b style="font-size:14px">${esc(pname(r.id))}</b>
+    <div class="tiny" style="margin-top:3px">부담 계산: ${r.parts.length?r.parts.map(won).join('원 + ')+'원'+(r.parts.length>1?` = ${won(r.owed)}원`:''):'0원'}</div>
+    <div class="tiny">실제 결제: ${won(r.paid)}원</div></div>
+    <div style="text-align:right"><span class="recv ${r.net>0?'':r.net<0?'send':'zero'}">${r.net>0?'받을 금액':r.net<0?'보낼 금액':'정산 없음'}</span><div style="font-weight:800;font-size:16px;margin-top:5px;color:${r.net>0?'var(--mint-d)':r.net<0?'#4f6fae':'var(--sub)'}">${won(Math.abs(r.net))}원</div></div></div>`).join('')}</div>
+  ${tx.length?`<div class="card"><div class="sec" style="font-size:14px">${I('send',16,'color:var(--mint)')} 송금 안내 <span class="tiny" style="font-weight:500">(최소 송금 횟수)</span></div>
+   ${tx.map(t=>`<div class="between" style="padding:7px 0;font-size:13.5px"><span>${esc(pname(t.from))} → <b>${esc(pname(t.to))}</b></span><b>${won(t.v)}원</b></div>`).join('')}</div>`:''}
+  <button class="btn p" onclick="shareSettle('${m.id}')">${I('share',17)} 정산 내역 공유</button>
+  <button class="btn o" ${m.settled?'disabled':''} onclick="finishSettle('${m.id}')">${I('check',17,'color:var(--mint)')} ${m.settled?'정산이 완료되었어요':'정산 완료'}</button>
+  </div>${nav('meet')}`;
+};
+function shareSettle(id){
+  const m = M(id), {list, tx} = calcSettle(m), total = m.expenses.reduce((a,e)=>a+e.amount,0);
+  const txt = `[MEETPICK 정산] ${m.name}\n총 지출 ${won(total)}원 (${m.expenses.length}건)\n\n` +
+    list.map(r=>`${pname(r.id)}: ${r.net>0?'받을 금액':r.net<0?'보낼 금액':'정산 없음'} ${won(Math.abs(r.net))}원`).join('\n') +
+    (tx.length?`\n\n송금 안내\n`+tx.map(t=>`${pname(t.from)} → ${pname(t.to)} ${won(t.v)}원`).join('\n'):'');
+  m._shared = true; m.chat.push({who:'sys', text:'💸 정산 결과가 공유되었어요.', t:Date.now()}); save(); rerender();
+  shareText('MEETPICK 정산 결과', txt);
+}
+function finishSettle(id){ const m = M(id); m.settled = true; notice('settle', `「${m.name}」 정산이 완료됐어요`, '모든 참여자에게 결과가 공유되었어요', '#/result/'+m.id); save(); toast('정산이 완료되었어요! 🎉'); go('#/settle/'+id); }
+
+/* 내 모임 목록 (탭) & 22. 내 모임 기록 */
+function listScreen(isHistory){
+  const tab = ui.tab || 'all';
+  const ms = myMeetings().filter(m=>tab==='all'||(tab==='active'?m.status==='active':m.status==='done'))
+    .sort((a,b)=>(a.status===b.status?0:a.status==='active'?-1:1) || ((b.confirmed?.date||'9999').localeCompare(a.confirmed?.date||'9999')) || b.createdAt-a.createdAt);
+  return `<div class="screen">${header({title: isHistory?'내 모임 기록':'내 모임', back: isHistory?'#/my':null, center:isHistory})}
+  ${isHistory?'':`<p class="muted" style="margin:-4px 2px 14px;font-size:13px">참여 중인 모임 ${myMeetings().filter(m=>m.status==='active').length}개 · 전체 ${myMeetings().length}개</p>`}
+  <div class="tabs">${[['all','전체 모임'],['active','진행 중인 모임'],['done','지난 모임']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="ui.tab='${k}';rerender()">${l}</button>`).join('')}</div>
+  ${ms.map(m=>`<button class="card" style="display:flex;gap:13px;align-items:center;width:100%;text-align:left" onclick="go('#/meeting/${m.id}')">${thumb(m,58)}
+   <div style="flex:1;min-width:0"><div class="between"><b style="font-size:14.5px">${esc(m.name)}</b>${badge(m)}</div>
+   <div class="meta">${I('users',13)} ${m.members.length}명 · ${m.confirmed?fDot(m.confirmed.date):'일정 조율 중'}</div>
+   <div class="row" style="margin-top:6px">${avs(m.members,24,3)}</div></div>${I('chev',18,'color:var(--sub2)')}</button>`).join('')}
+  <div class="empty">${I('cal',26,'color:var(--sub2)')}<div style="margin-top:6px;font-size:13px">${ms.length?'더 이상 모임이 없어요':'해당하는 모임이 없어요'}</div></div>
+  ${isHistory?'':`<button class="btn p" onclick="go('#/create')">${I('plus',18)} 새 모임 만들기</button>`}
+  </div>${nav(isHistory?'my':'meet')}`;
+}
+R.meetings = () => listScreen(false);
+R.history = () => listScreen(true);
+
+/* 20. MY 메인 */
+R.my = () => {
+  const mine = myMeetings(); let totalSettle = 0;
+  mine.forEach(m=>{ const r = calcSettle(m).list.find(x=>x.id==='me'); if(r) totalSettle += r.owed; });
+  const item = (ic,t,s,h) => `<button class="menu" onclick="go('${h}')"><span class="ic">${I(ic,21)}</span><div><b>${t}</b><small>${s}</small></div><span class="chev">${I('chev',18)}</span></button>`;
+  return `<div class="screen">${header({title:'<span class="logo"><b>MEET</b>PICK</span>', gear:true})}
+  <div class="card tint"><button class="row" style="width:100%;text-align:left;gap:14px" onclick="go('#/profile')">${av('me',64)}<div style="flex:1"><b style="font-size:18px">${esc(S.user.name)}님</b><div class="muted" style="font-size:12.5px;margin-top:4px">함께하는 모임이 더 즐거워져요!</div></div>${I('chev',20,'color:var(--sub)')}</button>
+   <div class="hr" style="background:#d5eee5"></div>
+   <div class="stat3" style="grid-template-columns:1fr 1fr 1.3fr"><div><div class="tiny">참여한 모임</div><b style="font-size:16px">${mine.length}개</b></div><div><div class="tiny">완료한 모임</div><b style="font-size:16px">${mine.filter(m=>m.status==='done').length}개</b></div><div><div class="tiny">총 정산 금액</div><b style="font-size:16px">${won(totalSettle)}원</b></div></div></div>
+  <div class="sec" style="margin:18px 2px 10px">개인 메뉴</div>
+  ${item('user','프로필 관리','개인 정보를 수정할 수 있어요','#/profile')}
+  ${item('calp','내 모임 기록','참여했던 모임과 활동을 확인해요','#/history')}
+  ${item('bell','알림 설정','모임 초대 및 일정 알림을 설정해요','#/notif')}
+  ${item('shield','계정 설정','계정 정보 및 로그아웃을 관리해요','#/account')}
+  </div>${nav('my')}`;
+};
+
+/* 21. 프로필 관리 */
+R.profile = () => { if(ui.pfFor!=='p'){ ui.pf = {name:S.user.name, photo:S.user.photo}; ui.pfFor = 'p'; }
+  return `<div class="screen">${header({title:'프로필 관리', back:'#/my', bell:false, center:true})}
+  <div class="center" style="margin:18px 0 22px"><label style="display:inline-block;position:relative;cursor:pointer">
+   ${ui.pf.photo?`<div class="av" style="width:110px;height:110px"><img src="${ui.pf.photo}"></div>`:`<div class="av" style="width:110px;height:110px;background:${PEOPLE.me.bg};font-size:58px">${PEOPLE.me.emoji}</div>`}
+   <span style="position:absolute;right:2px;bottom:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center">${I('camera',17)}</span>
+   <input type="file" accept="image/*" hidden onchange="onPhoto(this)"></label>
+   <p class="tiny" style="margin-top:10px">프로필 사진을 변경할 수 있어요 ${ui.pf.photo?`· <button style="text-decoration:underline;font-size:11.5px;color:var(--sub)" onclick="ui.pf.photo=null;rerender()">기본 이미지로</button>`:''}</p></div>
+  <div class="card"><div class="row"><b style="width:56px;font-size:14px">닉네임</b><div style="flex:1;position:relative"><input class="inp" id="pfName" maxlength="20" value="${esc(ui.pf.name)}" oninput="ui.pf.name=this.value;$('#pfC').textContent=this.value.length" style="padding-right:54px"><span class="tiny" style="position:absolute;right:12px;top:17px"><span id="pfC">${ui.pf.name.length}</span> / 20</span></div></div>
+   <p class="tiny" style="margin:6px 0 0 66px">사용할 닉네임을 입력해주세요</p></div>
+  <div style="height:120px"></div>
+  <div class="btns2"><button class="btn o" onclick="ui.pfFor=null;go('#/my')">취소</button><button class="btn p" onclick="saveProfile()">저장</button></div>
+  </div>${nav('my')}`;
+};
+function onPhoto(inp){ const f = inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => {
+  const s = Math.min(img.width,img.height), c = document.createElement('canvas'); c.width = c.height = 240;
+  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240); ui.pf.photo = c.toDataURL('image/jpeg',.8); rerender(); }; img.src = r.result; }; r.readAsDataURL(f); }
+function saveProfile(){ const n = ui.pf.name.trim(); if(!n) return toast('닉네임을 입력해주세요.'); S.user.name = n; S.user.photo = ui.pf.photo; ui.pfFor = null; save(); toast('프로필이 저장되었어요!'); go('#/my'); }
+
+/* 23. 알림 설정 */
+R.notif = () => { if(ui.nfFor!=='n'){ ui.nf = {...S.notif}; ui.nfFor='n'; }
+  const row = (k,ic,t,s) => `<div class="menu" style="cursor:default"><span class="ic">${I(ic,21)}</span><div><b>${t}</b><small>${s}</small></div><button class="tgl ${ui.nf[k]?'on':''}" onclick="ui.nf.${k}=!ui.nf.${k};rerender()" aria-label="${t}"></button></div>`;
+  return `<div class="screen">${header({title:'알림 설정', back:'#/my', bell:false, center:true})}
+  <div class="card tint row" style="gap:14px;padding:18px">${I('bell',34,'color:var(--mint-d)')}<div><b>모임 알림을 설정해보세요!</b><div class="muted" style="font-size:12.5px;margin-top:3px">중요한 모임 소식을 놓치지 않을 수 있어요</div></div></div>
+  ${row('invite','users','초대 알림','새로운 모임 초대 시 알림을 받아요')}
+  ${row('schedule','calp','일정 알림','일정 조율 및 최종 확정 시 알림을 받아요')}
+  ${row('settle','receipt','정산 알림','지출 등록 및 정산 시 알림을 받아요')}
+  <div class="card row" style="gap:10px;background:#f6f9f8;box-shadow:none">${I('info',18,'color:var(--sub)')}<span class="muted" style="font-size:12.5px">알림을 꺼두어도, 중요한 안내는<br>앱 내 공지로 확인할 수 있어요.</span></div>
+  <button class="btn p" style="margin-top:20px" onclick="S.notif={...ui.nf};ui.nfFor=null;save();toast('알림 설정이 저장되었어요.');go('#/my')">설정 저장</button>
+  </div>${nav('my')}`;
+};
+
+/* 24. 계정 설정 */
+R.account = () => {
+  const item = (ic,t,s,fn,red) => `<button class="menu ${red?'red':''}" onclick="${fn}"><span class="ic">${I(ic,21)}</span><div><b>${t}</b><small>${s}</small></div><span class="chev">${I('chev',18)}</span></button>`;
+  return `<div class="screen">${header({title:'계정 설정', back:'#/my', bell:false, center:true})}
+  <div class="card tint row" style="gap:16px;padding:20px">${av('me',72)}<div><b style="font-size:18px">${esc(S.user.name)}님</b><div class="muted" style="font-size:13px;margin-top:4px">${esc(S.user.email)}</div></div></div>
+  ${item('user','계정 정보','이메일, 닉네임 등 계정 정보를 확인할 수 있어요','accInfo()')}
+  ${item('lock','비밀번호 변경','계정 비밀번호를 변경할 수 있어요','pwChange()')}
+  ${item('logout','로그아웃','현재 계정에서 로그아웃합니다','logout()')}
+  ${item('trash','회원 탈퇴','서비스 이용을 종료하고 계정을 삭제합니다','withdraw()',true)}
+  <button class="demo" style="margin-top:16px" onclick="resetDemo()">시연 데이터 초기화</button>
+  </div>${nav('my')}`;
+};
+function accInfo(){ modal(`<h3>계정 정보</h3><div class="card" style="box-shadow:none;margin:14px 0">
+  <div class="inforow"><span class="k">이메일</span>${esc(S.user.email)}</div><div class="inforow"><span class="k">닉네임</span>${esc(S.user.name)}</div>
+  <div class="inforow"><span class="k">참여 모임</span>${myMeetings().length}개</div></div>
+  <div class="btns2"><button class="btn o" onclick="closeModal()">닫기</button><button class="btn s" onclick="closeModal();go('#/profile')">프로필 수정</button></div>`); }
+function pwChange(){ modal(`<h3>비밀번호 변경</h3><p class="muted" style="margin-bottom:14px">새 비밀번호는 8자 이상으로 입력해주세요.</p>
+  <input class="inp" type="password" id="pw0" placeholder="현재 비밀번호" style="margin-bottom:8px"><input class="inp" type="password" id="pw1" placeholder="새 비밀번호" style="margin-bottom:8px"><input class="inp" type="password" id="pw2" placeholder="새 비밀번호 확인" style="margin-bottom:16px">
+  <button class="btn p" onclick="doPw()">변경하기</button>`); }
+function doPw(){ const a=$('#pw0').value, b=$('#pw1').value, c=$('#pw2').value;
+  if(!a) return toast('현재 비밀번호를 입력해주세요.'); if(b.length<8) return toast('새 비밀번호는 8자 이상이어야 해요.'); if(b!==c) return toast('새 비밀번호가 일치하지 않아요.');
+  closeModal(); toast('비밀번호가 변경되었어요.'); }
+function logout(){ modal(`<h3>로그아웃 하시겠어요?</h3><p class="muted" style="margin-bottom:18px">다시 로그인하면 모임 정보를 그대로 볼 수 있어요.</p>
+  <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn p" onclick="S.loggedIn=false;save();closeModal();go('#/login')">로그아웃</button></div>`); }
+function withdraw(){ modal(`<h3>정말 탈퇴하시겠어요?</h3><p class="muted" style="margin-bottom:18px">탈퇴하면 이 기기에 저장된 모든 모임·정산 정보가 삭제되며 복구할 수 없어요.</p>
+  <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn d" onclick="doWithdraw()">탈퇴하기</button></div>`); }
+function doWithdraw(){ S = seed(); S.loggedIn = false; S.user = {name:'', email:'', photo:null}; S.meetings = S.meetings.filter(m=>m.id==='m3'); S.notices = []; save(); closeModal(); go('#/login'); }
+function resetDemo(){ modal(`<h3>시연 데이터를 초기화할까요?</h3><p class="muted" style="margin-bottom:18px">처음 상태의 예시 모임으로 돌아가요.</p>
+  <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn p" onclick="S=seed();save();closeModal();ui.calFor=null;toast('초기화되었어요.');go('#/')">초기화</button></div>`); }
+
+function notFound(){ return `<div class="screen nonav">${header({title:'', back:'#/', bell:false})}<div class="empty" style="margin-top:60px"><div class="em">🫥</div><b>모임을 찾을 수 없어요</b></div><button class="btn s" onclick="go('#/')">홈으로</button></div>`; }
+
+/* ===================== 라우터 ===================== */
+let lastHash = null;
+function parse(){ const p = (location.hash||'#/').slice(2).split('/'); return {name:p[0]||'home', id:p[1]}; }
+function render(){
+  const {name, id} = parse();
+  if(!S.loggedIn && name!=='login'){ if(name==='join') sessionStorage.setItem('pending', location.hash); location.replace('#/login'); return; }
+  if(S.loggedIn && name==='login'){ location.replace('#/'); return; }
+  const fn = R[name] || R.home;
+  if(name!=='chat'){ clearInterval(ui.aiT); ui.ai = false; }
+  document.getElementById('app').innerHTML = fn(id);
+  const changed = location.hash !== lastHash; lastHash = location.hash;
+  if(changed){ window.scrollTo(0,0); closeModal(); if(name==='chat') setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),0); }
+}
+function rerender(){ const y = window.scrollY; const {name,id} = parse(); document.getElementById('app').innerHTML = (R[name]||R.home)(id); window.scrollTo(0,y); }
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
