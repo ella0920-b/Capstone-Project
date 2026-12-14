@@ -93,6 +93,8 @@
 
 /* 모임 만들기: 393x852 한 화면에 들어오도록 간격 압축 */
 .create{padding-bottom:calc(16px + var(--sab))}
+.create .photopick{width:66px;height:66px;border-radius:18px;font-size:10.5px;margin:0 auto}
+.create .photopick small{font-size:10px}
 .create .ttl{font-size:18px;margin-top:8px}
 .create .desc{font-size:13px;margin-top:4px}
 .create .field{position:relative;margin-bottom:14px}

@@ -1,7 +1,7 @@
 /* meeting.js — 모임 만들기·초대·참여·상세·삭제, 내 모임 목록/기록 */
 /* 2. 모임 생성 */
 screens.create = () => `<div class="screen nonav create">${pageHeader({title:'모임 만들기', back:'#/', bell:false, center:true})}
-  <div class="center" style="margin:4px 0 12px"><div class="blob"><img src="assets/logo.webp" alt="MEETPICK" width="64" height="64" style="border-radius:23%;display:block;box-shadow:0 8px 20px rgba(69,201,167,.28)"></div>
+  <div class="center" style="margin:4px 0 12px"><label class="photopick" id="cPhoto" aria-label="모임 사진 등록">${photoPickInner(uiState.cPhoto)}<input type="file" accept="image/*" hidden onchange="pickMeetingPhoto(this,'c')"></label>
   <div class="ttl">새로운 모임을 만들어보세요!</div><p class="desc">함께할 모임의 정보를 입력해주세요</p></div>
   <div class="field"><label>모임명 <span class="req">*</span></label><input class="inp" id="cName" maxlength="30" placeholder="모임 이름을 입력해주세요" oninput="qs('#cN1').textContent=this.value.length"><div class="cnt"><span id="cN1">0</span> / 30</div></div>
   <div class="field"><label>모임 설명 <span class="opt">(선택)</span></label><textarea class="inp" id="cDesc" maxlength="200" placeholder="모임에 대해 간단히 소개해주세요" oninput="qs('#cN2').textContent=this.value.length"></textarea><div class="cnt"><span id="cN2">0</span> / 200</div></div>
@@ -11,8 +11,28 @@ screens.create = () => `<div class="screen nonav create">${pageHeader({title:'�
    <div class="presets"><button type="button" class="chip" onclick="setPeriod(7)">일주일</button><button type="button" class="chip" onclick="setPeriod(30)">한 달</button><button type="button" class="chip" onclick="setPeriod(60)">두 달</button></div>
    <div class="row" style="gap:8px"><input class="inp" type="date" id="cS" min="${todayString()}" value="${todayString()}"><span class="muted">~</span><input class="inp" type="date" id="cE" min="${todayString()}"></div></div>
   <button class="btn p" onclick="createMeeting()">모임 생성하기</button>
-  <button class="btn o" onclick="goTo('#/')">취소</button>
+  <button class="btn o" onclick="uiState.cPhoto=null;goTo('#/')">취소</button>
 </div>`;
+/* 모임 사진: 작게 줄여서(긴 변 640px, JPEG) 데이터 주소로 저장해요 — 별도 파일 저장소 없이 무료로 동작 */
+function resizeImage(file, max=640, q=.75){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const k = Math.min(1, max/Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+const photoPickInner = p => p ? `<img src="${p}" alt=""><span class="pchg">${icon('camera',13)} 변경</span>` : `${icon('camera',24,'color:var(--mint-d)')}<span>모임 사진<br><small>(선택)</small></span>`;
+function clearEditPhoto(){ uiState.ePhoto = ''; const b = qs('#ePhotoBox'); if(b) b.innerHTML = photoPickInner('') + '<input type="file" accept="image/*" hidden onchange="pickMeetingPhoto(this,\'e\')">'; }
+async function pickMeetingPhoto(inp, kind){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  try{ const p = await resizeImage(f); uiState[kind==='c'?'cPhoto':'ePhoto'] = p;
+    const box = qs(kind==='c'?'#cPhoto':'#ePhotoBox'); if(box){ box.innerHTML = photoPickInner(p) + '<input type="file" accept="image/*" hidden onchange="pickMeetingPhoto(this,\''+kind+'\')">'; }
+  }catch(e){ showToast('사진을 불러오지 못했어요. 다른 사진을 선택해주세요.'); }
+  inp.value = '';
+}
 function setPeriod(days){
   const s = new Date(); const e = new Date(); e.setDate(e.getDate()+days);
   qs('#cS').value = formatYmd(s); qs('#cE').value = formatYmd(e);
@@ -22,8 +42,8 @@ function createMeeting(){
   if(!name) return showToast('모임 이름을 입력해주세요.');
   if(!s || !e) return showToast('일정 등록 기간을 선택해주세요.');
   if(e < s) return showToast('종료일은 시작일 이후여야 해요.');
-  const m = {id:'m'+makeId(), code:makeId(), name, desc, place, periodStart:s, periodEnd:e, owner:'me', members:['me'], candidates:[], defaultTime:'14:00', avail:{}, confirmed:null, status:'active', expenses:[], settled:false, createdAt:Date.now(), chat:[]};
-  state.meetings.push(m); save(); showToast('모임이 만들어졌어요!'); goTo('#/created/'+m.id);
+  const m = {id:'m'+makeId(), code:makeId(), name, desc, place, ...(uiState.cPhoto?{photo:uiState.cPhoto}:{}), periodStart:s, periodEnd:e, owner:'me', members:['me'], candidates:[], defaultTime:'14:00', avail:{}, confirmed:null, status:'active', expenses:[], settled:false, createdAt:Date.now(), chat:[]};
+  uiState.cPhoto = null; state.meetings.push(m); save(); showToast('모임이 만들어졌어요!'); goTo('#/created/'+m.id);
 }
 
 /* 3. 모임 생성 완료 */
@@ -75,9 +95,9 @@ screens.join = code => {
     <button class="btn s" onclick="goTo('#/')">홈으로</button></div>`;
   const joined = isMember(m);
   return `<div class="screen nonav">${pageHeader({title:'초대 코드 접속', back:'#/', bell:false, center:true})}
-  <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${icon('users',44)}</div></div>
+  <div class="center" style="margin:10px 0 22px"><div class="blob">${photoBox(m.photo,88,`<div class="bigico">${icon('users',44)}</div>`)}</div>
   <div class="ttl">[${escapeHtml(m.name)}] 초대장이 도착했어요!</div><p class="desc">${joined?'이미 참여 중인 모임이에요.':'아래 정보를 확인하고,<br>참여 여부를 선택해주세요.'}</p></div>
-  <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>
+  <div class="card"><div class="mcard">${photoBox(m.photo,58,`<div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>`)}
    <div><h3 style="font-size:16px">${escapeHtml(m.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${escapeHtml(m.desc||'')}</div></div></div>
    <div class="hr"></div>
    <div class="meta" style="font-size:13px">${icon('pin',15)} ${escapeHtml(m.place||'장소 미정')}</div>
@@ -100,7 +120,7 @@ screens.joined = id => { const m = findMeeting(id); if(!m) return notFound();
   return `<div class="screen nonav">${pageHeader({title:'모임 참여 완료', bell:false, center:true})}
   <div class="center" style="margin:16px 0 24px"><div class="blob"><div class="okcircle">${icon('check',40,'stroke-width:3')}</div></div>
   <div class="ttl">모임 참여가 완료되었어요!</div><p class="desc">이제 ${escapeHtml(m.name)} 모임의<br>멤버가 되셨어요.</p></div>
-  <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>
+  <div class="card"><div class="mcard">${photoBox(m.photo,58,`<div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>`)}
    <div><h3 style="font-size:16px">${escapeHtml(m.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${escapeHtml(m.desc||'')}</div></div></div>
    <div class="hr"></div>
    <div class="meta">${icon('pin',15)} ${escapeHtml(m.place||'장소 미정')}</div><div class="meta">${icon('cal',15)} ${meetingWhenText(m)}</div><div class="meta">${icon('users',15)} ${m.members.length}명</div></div>
@@ -148,14 +168,17 @@ function scheduleRoute(id){ const m = findMeeting(id);
   if(!m.avail.me) return '#/avail/'+id;
   return '#/common/'+id;
 }
-function askEdit(id){ const m = findMeeting(id); if(!m) return;
+function askEdit(id){ const m = findMeeting(id); if(!m) return; uiState.ePhoto = undefined;
   openModal(`<h3>모임 정보 편집</h3>
+  <div class="field"><label>모임 사진</label><div class="row" style="gap:12px"><label class="photopick sm" id="ePhotoBox">${photoPickInner(uiState.ePhoto===undefined?m.photo:uiState.ePhoto)}<input type="file" accept="image/*" hidden onchange="pickMeetingPhoto(this,'e')"></label>
+   <button class="linkbtn" type="button" onclick="clearEditPhoto()">사진 삭제</button></div></div>
   <div class="field"><label>모임명</label><input class="inp" id="eName" maxlength="30" value="${escapeHtml(m.name)}"></div>
   <div class="field"><label>모임 장소</label><input class="inp" id="ePlace" maxlength="40" value="${escapeHtml(m.place||'')}"></div>
   <div class="field"><label>모임 설명</label><textarea class="inp" id="eDesc" maxlength="200">${escapeHtml(m.desc||'')}</textarea></div>
   <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn p" onclick="doEdit('${id}')">저장</button></div>`); }
 function doEdit(id){ const m = findMeeting(id); const name = qs('#eName').value.trim();
   if(!name) return showToast('모임 이름을 입력해주세요.');
+  if(uiState.ePhoto!==undefined){ if(uiState.ePhoto) m.photo = uiState.ePhoto; else delete m.photo; uiState.ePhoto = undefined; }
   m.name = name; m.place = qs('#ePlace').value.trim(); m.desc = qs('#eDesc').value.trim();
   save(); closeModal(); showToast('모임 정보를 수정했어요.'); rerender(); }
 function askDelete(id){ const m = findMeeting(id); if(!m) return;

@@ -74,7 +74,7 @@ if(CLOUD){ (function(){
     for(const k of Object.keys(prev)) if(!(k in next)) upd[k] = FV.delete();
     return upd;
   }
-  const inviteOf = m => ({meetingId:m.id, code:m.code, name:m.name, desc:m.desc||'', place:m.place||'', periodStart:m.periodStart, periodEnd:m.periodEnd, ownerId:uid, ownerName:state.user.name});
+  const inviteOf = m => ({meetingId:m.id, code:m.code, name:m.name, desc:m.desc||'', place:m.place||'', photo:m.photo||'', periodStart:m.periodStart, periodEnd:m.periodEnd, ownerId:uid, ownerName:state.user.name});
 
   /* 참여자 이름·계좌를 PEOPLE 에 채워서 기존 화면 코드가 그대로 쓰게 해요 */
   function registerPeople(list){
@@ -163,7 +163,7 @@ if(CLOUD){ (function(){
       const upd = diffMeeting(prev, next);
       if(Object.keys(upd).length){
         db.collection('meetings').doc(m.id).update(upd).catch(fail); lastSynced[m.id] = next;
-        if(m.owner==='me' && ['name','desc','place','periodStart','periodEnd'].some(k=>!same(prev[k], next[k]))) db.collection('invites').doc(m.code).set(inviteOf(m), {merge:true}).catch(fail);
+        if(m.owner==='me' && ['name','desc','place','photo','periodStart','periodEnd'].some(k=>!same(prev[k], next[k]))) db.collection('invites').doc(m.code).set(inviteOf(m), {merge:true}).catch(fail);
       }
     }
     for(const id of Object.keys(lastSynced)){
@@ -233,9 +233,9 @@ if(CLOUD){ (function(){
     if(inv[code]===null) return `<div class="screen nonav">${head}<div class="empty" style="margin-top:40px"><div class="em">🔍</div><b>초대 정보를 찾을 수 없어요</b><p class="desc">초대 코드가 올바른지 확인해주세요.</p></div><button class="btn s" onclick="goTo('#/')">홈으로</button></div>`;
     const v = inv[code];
     return `<div class="screen nonav">${head}
-    <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${icon('users',44)}</div></div>
+    <div class="center" style="margin:10px 0 22px"><div class="blob">${photoBox(v.photo,88,`<div class="bigico">${icon('users',44)}</div>`)}</div>
     <div class="ttl">[${escapeHtml(v.name)}] 초대장이 도착했어요!</div><p class="desc">아래 정보를 확인하고,<br>참여 여부를 선택해주세요.</p></div>
-    <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>
+    <div class="card"><div class="mcard">${photoBox(v.photo,58,`<div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>`)}
      <div><h3 style="font-size:16px">${escapeHtml(v.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${escapeHtml(v.desc||'')}</div></div></div>
      <div class="hr"></div>
      <div class="meta" style="font-size:13px">${icon('pin',15)} ${escapeHtml(v.place||'장소 미정')}</div>

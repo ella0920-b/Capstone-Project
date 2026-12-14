@@ -12,7 +12,9 @@ function emojiForMeeting(m){
   for(const [k,e] of map) if(n.includes(k)) return e;
   return '📅';
 }
+const photoBox = (photo, size, fallback) => photo ? `<div class="pbox" style="width:${size}px;height:${size}px"><img src="${photo}" alt=""></div>` : fallback;
 function meetingThumb(m, size=60){
+  if(m.photo) return `<div class="thumb pbox" style="width:${size}px;height:${size}px"><img src="${m.photo}" alt=""></div>`;
   const h = [...m.id].reduce((a,c)=>a+c.charCodeAt(0),0) % THUMB_COLORS.length;
   const [a,b] = THUMB_COLORS[h];
   return `<div class="thumb" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${a},${b});font-size:${size*.48}px">${emojiForMeeting(m)}</div>`;
@@ -29,7 +31,7 @@ function meetingHeader(m, extra='', actions=''){
 }
 function meetingInfoCard(m){
   return `<div class="card"><div class="mcard">
-    <div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>
+    ${photoBox(m.photo,58,`<div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>`)}
     <div><h3 style="font-size:16px">${escapeHtml(m.name)}</h3>
     <div class="meta">${m.confirmed?`${formatDateDot(m.confirmed.date)} · ${formatTime(m.confirmed.time)}`:`일정 등록 기간 ${formatDateShort(m.periodStart)} ~ ${formatDateShort(m.periodEnd)}`}</div>
     <div class="meta">${icon('users',14)} ${m.members.length}명</div></div></div></div>`;
