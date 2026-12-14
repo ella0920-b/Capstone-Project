@@ -102,6 +102,17 @@ if(CLOUD){ (function(){
   }
   document.addEventListener('focusout', () => { if(pendingRender){ pendingRender = false; setTimeout(safeRerender, 150); } });
 
+  /* ---------- 다른 사람의 새 채팅: 그 채팅방이 아닌 화면이면 위에 잠깐 띄워요 ---------- */
+  function notifyNewChats(list, oldN){
+    const {name, id} = parseRoute();
+    list.forEach(m=>{
+      const was = oldN[m.id]; if(was===undefined) return;
+      const fresh = (m.chat||[]).slice(was).filter(c=>c.who!=='me' && c.who!=='sys'); if(!fresh.length) return;
+      if(name==='chat' && id===m.id) return;
+      const last = fresh[fresh.length-1]; if(typeof showChatBanner==='function') showChatBanner(m, last.who, last.text);
+    });
+  }
+
   /* ---------- 로그인 상태 시작 ---------- */
   function userDoc(){ const u = state.user; return {name:u.name, email:u.email, photo:u.photo||null, bank:u.bank||'', acct:u.acct||'', notif:state.notif, notices:state.notices}; }
   function ensureSession(user){
@@ -124,8 +135,10 @@ if(CLOUD){ (function(){
         unsub = db.collection('meetings').where('memberIds','array-contains',uid).onSnapshot(snap => {
           if(!state || uid!==user.uid) return;
           const locals = snap.docs.map(d=>toLocal({id:d.id, ...d.data()})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+          const oldN = Object.fromEntries((state.meetings||[]).map(m=>[m.id,(m.chat||[]).length]));
           state.meetings = locals; lastSynced = {}; locals.forEach(m=>{ lastSynced[m.id] = toRemote(m); });
           registerPeople(locals);
+          if(!first) notifyNewChats(locals, oldN);
           if(first){ first = false; res(); } else if(!snap.metadata.hasPendingWrites) safeRerender();
         }, e => { console.error(e); if(typeof showToast==='function') showToast(errMsg(e)); if(first){ first = false; res(); } });
       });
