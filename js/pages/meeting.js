@@ -147,7 +147,7 @@ function joinMeeting(id){
 
 /* 6. 모임 참여 완료 */
 screens.joined = id => { const m = findMeeting(id); if(!m) return notFound();
-  return `<div class="screen nonav">${pageHeader({title:'모임 참여 완료', bell:false, center:true})}
+  return `<div class="screen nonav">${pageHeader({bell:false})}
   <div class="center" style="margin:16px 0 24px"><div class="blob"><div class="okcircle">${icon('check',40,'stroke-width:3')}</div></div>
   <div class="ttl">모임 참여가 완료되었어요!</div><p class="desc">이제 ${escapeHtml(m.name)} 모임의<br>멤버가 되셨어요.</p></div>
   <div class="card"><div class="mcard">${photoBox(m.photo,58,`<div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>`)}
