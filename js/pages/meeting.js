@@ -125,7 +125,7 @@ screens.join = code => {
     <button class="btn s" onclick="goTo('#/')">홈으로</button></div>`;
   const joined = isMember(m);
   return `<div class="screen nonav">${pageHeader({title:'초대 코드 접속', back:'#/', bell:false, center:true})}
-  <div class="center" style="margin:10px 0 22px"><div class="blob">${photoBox(m.photo,88,`<div class="bigico">${icon('users',44)}</div>`)}</div>
+  <div class="center" style="margin:46px 0 22px"><div class="blob">${photoBox(m.photo,88,`<div class="bigico">${icon('users',44)}</div>`)}</div>
   <div class="ttl">[${escapeHtml(m.name)}] 초대장이 도착했어요!</div><p class="desc">${joined?'이미 참여 중인 모임이에요.':'아래 정보를 확인하고,<br>참여 여부를 선택해주세요.'}</p></div>
   <div class="card"><div class="mcard">${photoBox(m.photo,58,`<div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>`)}
    <div><h3 style="font-size:16px">${escapeHtml(m.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${escapeHtml(m.desc||'')}</div></div></div>
