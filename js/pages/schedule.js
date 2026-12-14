@@ -156,7 +156,8 @@ screens.common = id => { const m = findMeeting(id); if(!m) return notFound();
    <div class="cntrow" style="${cols};margin-top:10px">${cs.map(c=>`<div class="cntcell ${c.n===tot?'all':''}"><small>${formatDateShort(c.s)}<br>(${WEEKDAYS[parseDate(c.s).getDay()]})</small><b>${c.n}명</b>${c.n===tot?'<span class="badge nodot" style="margin-top:5px;font-size:10px">모두 가능</span>':''}</div>`).join('')}</div>
 </div>
   <div class="card"><div class="between" style="margin-bottom:8px"><div class="sec" style="font-size:13.5px;margin:0">${icon('users',16,'color:var(--mint)')} 참여자별 일정표</div>
-   <button class="chip" style="height:26px;font-size:11.5px" onclick="goTo('#/avail/${m.id}')">내 시간 수정 ${icon('chev',12)}</button></div>
+   <div style="display:flex;gap:6px"><button class="chip" id="refbtn" style="height:26px;font-size:11.5px" onclick="refreshSchedule('${m.id}')">${icon('refresh',12)} 새로고침</button>
+   <button class="chip" style="height:26px;font-size:11.5px" onclick="goTo('#/avail/${m.id}')">내 시간 수정 ${icon('chev',12)}</button></div></div>
    <p class="muted" style="font-size:12px;line-height:1.4;margin:-2px 0 8px">참여자들이 선택한 시간이 겹칠수록 진하게 표시돼요.</p>
    ${heatGrid(m)}
    ${unsubmitted.length?`<p class="tiny center" style="margin-top:8px">아직 제출하지 않은 사람: ${unsubmitted.map(personName).map(escapeHtml).join(', ')}</p>
@@ -179,6 +180,14 @@ screens.common = id => { const m = findMeeting(id); if(!m) return notFound();
   </div>${bottomNav('meet')}`;
 };
 /* 참여자별 일정표: 날짜×시간 격자. 칸마다 가능한 사람 수만큼 민트색이 겹쳐 진해져요 */
+async function refreshSchedule(id){
+  const b = document.getElementById('refbtn'); if(b){ b.disabled = true; b.style.opacity = '.6'; }
+  try{ if(window.refreshMeetings) await window.refreshMeetings(); }catch(e){ console.error(e); showToast('새로고침에 실패했어요. 네트워크를 확인해주세요.'); rerender(); return; }
+  rerender();
+  const m = findMeeting(id); if(!m) return;
+  const n = m.members.filter(k=>m.avail[k]).length, t = new Date();
+  showToast(`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준 · ${m.members.length}명 중 ${n}명이 제출했어요`);
+}
 function pickWho(k){ uiState.hw = (k && uiState.hw===k) ? null : k; rerender(); }
 function heatGrid(m){
   const tot = Math.max(1, m.members.length), cands = m.candidates, pages = Math.ceil(cands.length/DATES_PER_PAGE);

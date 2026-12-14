@@ -131,6 +131,13 @@ if(CLOUD){ (function(){
       if(!ready){ ready = true; res(); }
     });
   });
+  window.refreshMeetings = async function(){
+    if(!state || !uid) return;
+    const snap = await db.collection('meetings').where('memberIds','array-contains',uid).get({source:'server'});
+    const locals = snap.docs.map(d=>toLocal({id:d.id, ...d.data()})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    state.meetings = locals; lastSynced = {}; locals.forEach(m=>{ lastSynced[m.id] = toRemote(m); });
+    registerPeople(locals);
+  };
   window.cloudReady = readyP;
 
   /* 준비되기 전의 renderPage 는 무시(로그인 화면이 깜빡이지 않게) */
