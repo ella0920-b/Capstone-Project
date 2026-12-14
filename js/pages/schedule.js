@@ -64,7 +64,6 @@ function saveCands(id){
 const DATES_PER_PAGE = 5;                                         // 한 화면에 보이는 날짜 열 수
 function slotKey(d,i){ return d+'|'+i; }
 screens.avail = id => { const m = findMeeting(id); if(!m) return notFound();
-  uiState.calFor = null;      // 뒤로 가서 날짜(일정 후보)를 다시 고칠 때 저장된 날짜부터 불러오도록
   if(!m.candidates.length) return screens.candidates(id);
   if(uiState.calFor!=='a'+id){
     uiState.sset = new Set(); Object.entries(m.avail.me?.slots||{}).forEach(([d,a])=>a.forEach(i=>uiState.sset.add(slotKey(d,i))));
@@ -79,6 +78,7 @@ screens.avail = id => { const m = findMeeting(id); if(!m) return notFound();
   return `<div class="screen room avl">${pageHeader({title:'내 일정 등록', back:(m.owner==='me'?'#/candidates/':'#/meeting/')+m.id, bell:false, center:true})}
   ${meetingHeader(m)}
   <div class="card"><div class="sec">${icon('cal',18,'color:var(--mint)')} 개인별 가능 시간 입력</div>
+   ${m.owner==='me'?`<button class="mini" style="margin:0 0 8px" onclick="goTo('#/candidates/${m.id}')">${icon('cal',13)} 후보 날짜 다시 선택</button>`:''}
    <p class="muted" style="font-size:12px;line-height:1.4;margin:-2px 0 8px">참석할 수 있는 시간을 드래그해서 색칠하세요. 날짜(맨 위)를 누르면 그 날 전체를 칠하거나 지워요.</p>
    ${pages>1?`<div class="tgnav"><button ${uiState.apage<=0?'disabled':''} onclick="uiState.apage--;rerender()">${icon('back',18)}</button><span class="tiny">${uiState.apage+1} / ${pages} · 후보 날짜 ${cands.length}개</span><button ${uiState.apage>=pages-1?'disabled':''} onclick="uiState.apage++;rerender()">${icon('chev',18)}</button></div>`:''}
    <div class="tg" id="tg" style="grid-template-columns:26px repeat(${cols.length},1fr)"><div></div>${head}${body}</div>
