@@ -1,12 +1,17 @@
 /* aiSummary.js — AI 대화 정리(데모): 규칙 기반 샘플 분석 + 결과 화면 */
 /* AI 요약 (규칙 기반 분석) */
 const SUPPLY_KEYWORDS = ['돗자리','간식','음료','음식','도시락','과자','치킨','피자','고기','술','맥주','생수','텐트','의자','보드게임','케이크','선물','블루투스 스피커','스피커','카메라','커피','과일','김밥','떡볶이','쓰레기봉투','물티슈','담요'];
+const SUPPLY_INTENT = /(챙[겨기길]|준비|가져[가오갈올와]|가지고|들고|싸\s?(?:와|올|갈)|사\s?(?:와|올|갈)|사올|사갈|살게|맡을|담당|필요|빌려)/;
+const EAT_INTENT = /(사\s?먹|시켜\s?먹|시켜|먹으러|먹을|먹자|먹고|먹어|먹는|배달|주문|식당|맛집|외식|포장)/;
 function makeDemoSummary(m){
   const msgs = m.chat.filter(c=>c.who!=='sys' && c.text);
   const text = msgs.map(c=>c.text).join(' ');
-  const mentioned = SUPPLY_KEYWORDS.filter(it=>text.includes(it)).filter((it,_,arr)=>!(it==='스피커' && arr.includes('블루투스 스피커')));
+  /* 준비물은 '챙기다/가져가다/준비하다' 같은 말이 같이 나온 메시지에서만 찾아요.
+   * '사먹자·시켜먹자·배달·주문·식당'처럼 현지에서 먹는 얘기는 준비물이 아니에요 (예: "치킨 사먹자" → 준비물 아님) */
+  const supplyText = msgs.filter(c=>SUPPLY_INTENT.test(c.text) && !EAT_INTENT.test(c.text)).map(c=>c.text).join(' ');
+  const mentioned = SUPPLY_KEYWORDS.filter(it=>supplyText.includes(it)).filter((it,_,arr)=>!(it==='스피커' && arr.includes('블루투스 스피커')));
   const assign = {};
-  msgs.forEach(c=>{ if(/\?/.test(c.text)) return; if(!/(챙겨|챙길|준비할|준비해|가져갈|가져올|사갈|살게|사 올|사올|맡을|담당)/.test(c.text)) return;
+  msgs.forEach(c=>{ if(/\?/.test(c.text) || EAT_INTENT.test(c.text)) return; if(!/(챙겨|챙길|준비할|준비해|가져갈|가져올|사갈|살게|사 올|사올|맡을|담당)/.test(c.text)) return;
     mentioned.forEach(it=>{ if(c.text.includes(it) && !assign[it]) assign[it] = c.who; }); });
   let places = [...new Set((text.match(/[가-힣A-Za-z0-9]+(?:공원|역|입구|출구|카페|식당|해수욕장|국립공원|광장|터미널)/g)||[]))];
   places = places.filter(p=>!(m.place||'').includes(p) && !places.some(q=>q!==p && q.includes(p))).slice(0,3);
