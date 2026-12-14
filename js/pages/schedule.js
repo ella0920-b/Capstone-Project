@@ -146,6 +146,12 @@ screens.common = id => { const m = findMeeting(id); if(!m) return notFound();
   else if(ok.startsWith('d:') && wins.find(x=>x.s===ok.slice(2))){ const x = wins.find(x=>x.s===ok.slice(2)); selDate = x.s; selTime = slotToTime(x.w.start); }
   else { const o = opts.find(o=>o.k===ok) || opts[0]; if(o){ selKey = o.k; selDate = o.x.s; selTime = slotToTime(o.x.w.start); } else selKey = ''; }
   uiState.opt = selKey; uiState.pick = selDate; uiState.pickTime = selTime; uiState.pickFor = id;
+  /* 고른 날짜·시간을 참여자별 일정표에도 표시 (해당 날짜가 있는 쪽으로 자동 이동) */
+  if(selDate){
+    const sl = timeToSlot(selTime), x = wins.find(x=>x.s===selDate && x.w.start<=sl && sl<x.w.end), key = id+'|'+selDate+'|'+selTime;
+    uiState.hl = {for:id, d:selDate, from:sl, to:x ? x.w.end : sl+1};
+    if(uiState.hlKey!==key){ uiState.hlKey = key; const i = m.candidates.indexOf(selDate); if(i>=0) uiState.cpage = Math.floor(i/DATES_PER_PAGE); uiState.cpFor = id; }
+  } else uiState.hl = null;
   const cd = uiState.cd && m.candidates.includes(uiState.cd) ? uiState.cd : (selDate || m.candidates[0]), ct = uiState.ct || selTime || '14:00';
   const canConfirm = !!selDate;
   const durTxt = w => { const d = (w.end-w.start)/2, h = Math.floor(d); return (h?h+'시간':'') + (d%1?(h?' ':'')+'30분':''); };
@@ -198,19 +204,22 @@ function heatGrid(m){
   const only = m.members.includes(uiState.hw) ? uiState.hw : null;
   const pool = only ? [only] : m.members, den = only ? 1 : tot;
   const who = (d,i)=>pool.filter(k=>m.avail[k]?.slots[d]?.includes(i));
-  const head = cols.map(d=>`<div class="th" style="cursor:default"><b>${formatDateShort(d)}</b>(${WEEKDAYS[parseDate(d).getDay()]})</div>`).join('');
+  const hl = uiState.hl && uiState.hl.for===m.id ? uiState.hl : null;
+  const head = cols.map(d=>`<div class="th${hl&&hl.d===d?' hlh':''}" style="cursor:default"><b>${formatDateShort(d)}</b>(${WEEKDAYS[parseDate(d).getDay()]})</div>`).join('');
   let body = '';
   for(let h=GRID_START_HOUR; h<GRID_END_HOUR; h++){
     body += `<div class="tl">${String(h).padStart(2,'0')}</div>` + cols.map(d=>`<div class="hb">${[0,1].map(k=>{ const i = h*2+k, w = who(d,i);
       const st = w.length ? `background:rgba(69,201,167,${(.14+.86*w.length/den).toFixed(2)})` : '';
-      return `<i style="${st}" title="${w.length?escapeHtml(w.map(personName).join(', ')):''}"></i>`; }).join('')}</div>`).join('');
+      const on = hl && hl.d===d && i>=hl.from && i<hl.to;
+      return `<i class="${on?'hl':''}" style="${st}" title="${w.length?escapeHtml(w.map(personName).join(', ')):''}"></i>`; }).join('')}</div>`).join('');
   }
   const chips = `<div class="hwrow"><button class="hwc ${only?'':'on'}" onclick="pickWho(null)">전체</button>${m.members.map(k=>`<button class="hwc ${only===k?'on':''}" onclick="pickWho('${k}')">${avatar(k,22)}<span>${escapeHtml(personName(k))}</span>${m.avail[k]?'':'<small>미제출</small>'}</button>`).join('')}</div>`;
   const nav = pages>1 ? `<div class="tgnav"><button ${uiState.cpage<=0?'disabled':''} onclick="uiState.cpage--;rerender()">${icon('back',18)}</button><span class="tiny">${uiState.cpage+1} / ${pages} · 후보 날짜 ${cands.length}개</span><button ${uiState.cpage>=pages-1?'disabled':''} onclick="uiState.cpage++;rerender()">${icon('chev',18)}</button></div>` : '';
   const legend = only
     ? `<div class="legend heat"><span><i style="background:var(--mint);border-radius:3px"></i>${escapeHtml(personName(only))}님 가능</span><span><i style="background:#f4f4f4;border-radius:3px"></i>없음</span></div>`
     : `<div class="legend heat"><span>1명</span><i class="bar" style="background:linear-gradient(90deg,rgba(69,201,167,${(.14+.86/tot).toFixed(2)}),rgba(69,201,167,1))"></i><span>${tot}명 모두</span><span style="margin-left:8px"><i style="background:#f4f4f4;border-radius:3px"></i>없음</span></div>`;
-  return `${chips}${nav}<div class="tg heat" style="grid-template-columns:26px repeat(${cols.length},1fr)"><div></div>${head}${body}</div>${legend}`;
+  const hlLegend = hl ? `<div class="legend heat" style="margin-top:6px"><span><i class="hlsw"></i>${formatDateKo(hl.d)} ${slotToTime(hl.from)} 선택한 일정</span></div>` : '';
+  return `${chips}${nav}<div class="tg heat" style="grid-template-columns:26px repeat(${cols.length},1fr)"><div></div>${head}${body}</div>${legend}${hlLegend}`;
 }
 function pickSum(m){ const tot = m.members.length, n = m.members.filter(k=>m.avail[k]?.slots[uiState.pick]?.includes(timeToSlot(uiState.pickTime))).length;
   return `${icon('cal',15,'vertical-align:-2px;color:var(--sub)')} <b>${formatDateKo(uiState.pick)} ${formatTime(uiState.pickTime)}</b> <span class="tiny">(${n===tot?'모든 참여자 가능':`${tot}명 중 ${n}명 가능`})</span>`; }

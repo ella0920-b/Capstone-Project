@@ -150,6 +150,9 @@
 .tg.heat .hb{height:20px;border-radius:5px}
 .tg.heat .hb i+i{border-top:1px dashed rgba(0,0,0,.06)}
 .tg.heat .tl{font-size:11px;padding-top:0}
+.tg.heat .hb i.hl{outline:2px solid #1b8f76;outline-offset:-1px;position:relative;z-index:1;box-shadow:0 0 0 1px #fff inset}
+.tg.heat .th.hlh{background:var(--mint-l);color:var(--mint-dd)}
+.legend.heat .hlsw{width:12px;height:12px;border:2px solid #1b8f76;border-radius:3px;background:#fff;box-sizing:border-box}
 .legend.heat{align-items:center}
 .legend.heat .bar{width:70px;height:10px;border-radius:5px;margin:0 6px;vertical-align:middle}
 
