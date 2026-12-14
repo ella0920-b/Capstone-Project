@@ -198,5 +198,5 @@
 
 /* 참여자 초대: 헤더 아래 내용을 가로·세로 가운데로 */
 .invite{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column}
-.invite .invc{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding-bottom:calc(24px + var(--sab))}
+.invite .invc{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:56px 0 calc(0px + var(--sab))}
 .invite .invc .field{text-align:left}
