@@ -46,6 +46,7 @@ if(CLOUD){ (function(){
     m.avail = Object.fromEntries(Object.entries(m.avail||{}).map(([k,v])=>[id(k), v]));
     m.expenses = (m.expenses||[]).map(e=>({...e, payer:id(e.payer), participants:(e.participants||[]).map(id)}));
     m.chat = (m.chat||[]).map(c=>({...c, who:id(c.who)}));
+    m.paidBy = Object.fromEntries(Object.entries(m.paidBy||{}).map(([k,v])=>[id(k), v]));
     m.candidates = m.candidates||[]; m.memberInfo = m.memberInfo||{};
     return m;
   }
@@ -56,6 +57,7 @@ if(CLOUD){ (function(){
     r.avail = Object.fromEntries(Object.entries(r.avail||{}).map(([k,v])=>[id(k), v]));
     r.expenses = (r.expenses||[]).map(e=>({...e, payer:id(e.payer), participants:(e.participants||[]).map(id)}));
     r.chat = (r.chat||[]).map(c=>({...c, who:id(c.who)}));
+    r.paidBy = Object.fromEntries(Object.entries(r.paidBy||{}).map(([k,v])=>[id(k), v]));
     r.memberIds = r.members.slice();
     return r;
   }
@@ -63,7 +65,7 @@ if(CLOUD){ (function(){
   function diffMeeting(prev, next){
     const upd = {};
     for(const k of Object.keys(next)){
-      if(k==='avail' || k==='memberInfo'){
+      if(k==='avail' || k==='memberInfo' || k==='paidBy'){
         const a = prev[k]||{}, b = next[k]||{};
         for(const u of Object.keys(b)) if(!same(a[u], b[u])) upd[k+'.'+u] = b[u];
         for(const u of Object.keys(a)) if(!(u in b)) upd[k+'.'+u] = FV.delete();

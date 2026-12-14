@@ -1,6 +1,6 @@
 /* settlement.js — 정산: 지출 등록/수정/삭제, 결제자·부담자 선택, 개인별 결과 */
 /* 15. 정산 메인 */
-function settleStep(m){ if(m._shared) return 4; if(m._viewed) return 3; if(m.expenses.length) return 2; return 0; }
+function settleStep(m){ if(m.settled) return 4; if(m._viewed) return 3; if(m.expenses.length) return 2; return 0; }
 screens.settle = id => { const m = findMeeting(id); if(!m) return notFound();
   const total = m.expenses.reduce((a,e)=>a+e.amount,0), st = settleStep(m);
   return `<div class="screen">${pageHeader({logo:true})}
@@ -12,7 +12,7 @@ screens.settle = id => { const m = findMeeting(id); if(!m) return notFound();
    ${m.expenses.length? m.expenses.map(e=>`<div class="listitem"><span class="rnd">${e.round}차</span><div style="flex:1"><b style="font-size:13.5px">${escapeHtml(e.store)}</b><div class="tiny">${escapeHtml(personName(e.payer))} 결제 · ${e.participants.length}명 부담</div></div><b>${formatWon(e.amount)}원</b></div>`).join('')
     : `<div class="empty"><div class="em">🧾</div><b style="font-size:13.5px">아직 등록된 지출 내역이 없어요!</b><div class="tiny" style="margin-top:4px">지출을 등록하고 정산을 시작해보세요 :)</div></div>`}</div>
   <div class="card"><div class="sec">${icon('checkC',17,'color:var(--mint)')} 정산 진행 상태</div>
-   <div class="pstep">${['지출 등록','참여자 확인','정산 계산','결과 공유'].map((t,i)=>`<div class="step ${i<st?'done':i===st?'cur':''}" style="width:70px"><i style="${i===st?'animation:none;border-top-color:var(--mint)':''}"></i>${t}</div>`).join('')}</div></div>
+   <div class="pstep">${['지출 등록','참여자 확인','정산 계산','정산 완료'].map((t,i)=>`<div class="step ${i<st?'done':i===st?'cur':''}" style="width:70px"><i style="${i===st?'animation:none;border-top-color:var(--mint)':''}"></i>${t}</div>`).join('')}</div></div>
   <div class="btns2"><button class="btn o" onclick="newExpense('${m.id}')">${icon('edit',17,'color:var(--mint)')} 지출 등록</button>
    <button class="btn p" ${m.expenses.length?'':'disabled'} onclick="goTo('#/expenses/${m.id}')">${icon('list',17)} 정산 결과 보기</button></div>
   </div>${bottomNav('meet')}`;
@@ -173,17 +173,42 @@ screens.result = id => { const m = findMeeting(id); if(!m) return notFound();
   <div class="card" style="padding:4px 14px">${list.map(r=>`<div class="person">${avatar(r.id,40)}<div style="flex:1;min-width:0"><b style="font-size:14px">${escapeHtml(personName(r.id))}</b>
     <div class="tiny" style="margin-top:3px">부담 계산: ${r.parts.length?r.parts.map(formatWon).join('원 + ')+'원'+(r.parts.length>1?` = ${formatWon(r.owed)}원`:''):'0원'}</div>
     <div class="tiny">실제 결제: ${formatWon(r.paid)}원</div></div>
-    <div style="text-align:right"><span class="recv ${r.net>0?'':r.net<0?'send':'zero'}">${r.net>0?'받을 금액':r.net<0?'보낼 금액':'정산 없음'}</span><div style="font-weight:800;font-size:16px;margin-top:5px;color:${r.net>0?'var(--mint-d)':r.net<0?'#4f6fae':'var(--sub)'}">${formatWon(Math.abs(r.net))}원</div></div></div>`).join('')}</div>
+    <div style="text-align:right"><span class="recv ${r.net>0?'':r.net<0?'send':'zero'}">${r.net>0?'받을 금액':r.net<0?'보낼 금액':'정산 없음'}</span>${r.net<0&&(m.paidBy||{})[r.id]?'<span class="paidtag">✓ 송금 완료</span>':''}<div style="font-weight:800;font-size:16px;margin-top:5px;color:${r.net>0?'var(--mint-d)':r.net<0?'#4f6fae':'var(--sub)'}">${formatWon(Math.abs(r.net))}원</div></div></div>`).join('')}</div>
   ${(()=>{ const mine = tx.filter(t=>t.from==='me'), me = list.find(r=>r.id==='me'), recv = me && me.net>0 ? me.net : 0;
-    return `<div class="card"><div class="sec" style="font-size:14px">${icon('send',16,'color:var(--mint)')} 송금 안내</div>`+
+    const paid = m.paidBy||{}, mePaid = !!paid.me, owers = list.filter(r=>r.net<0), doneN = owers.filter(r=>paid[r.id]).length;
+    const cb = mine.length ? `<button class="paidbtn ${mePaid||m.settled?'on':''}" ${m.settled?'disabled':''} onclick="togglePaid('${m.id}')" aria-pressed="${mePaid}"><span class="cb">${mePaid||m.settled?icon('check',13,'stroke-width:3.5'):''}</span>정산 완료</button>` : '';
+    return `${m.settled?`<div class="card tint settled"><b>🎉 정산이 모두 완료되었어요!</b><div class="tiny" style="margin-top:3px">이 모임은 완료 상태로 바뀌었어요.</div></div>`:''}<div class="card"><div class="between" style="margin-bottom:2px"><div class="sec" style="font-size:14px;margin:0">${icon('send',16,'color:var(--mint)')} 송금 안내</div>${cb}</div>${owers.length&&!m.settled?`<div class="tiny" style="margin:2px 0 4px">송금 완료 ${doneN} / ${owers.length}명</div>`:''}`+
     (mine.length ? mine.map(t=>{ const P = PEOPLE[t.to]||{};
       return `<div class="between" style="padding:9px 0;font-size:14px"><span style="display:flex;align-items:center;gap:8px"><b>${escapeHtml(personName(t.to))}</b>님에게
         ${P.acct?`<button class="acct" onclick="copyAcct('${t.to}')" aria-label="${escapeHtml(personName(t.to))} 계좌번호 복사" title="${escapeHtml(P.bank||'')} ${escapeHtml(P.acct)}">${icon('bank',16)}</button>`:''}</span><b style="font-size:16px">${formatWon(t.v)}원</b></div>`; }).join('')
       : `<p class="muted" style="font-size:13.5px;padding:6px 0">${recv?`보낼 돈은 없어요. 대신 <b>${formatWon(recv)}원</b>을 받을 예정이에요.`:'보낼 돈이 없어요. 정산 완료!'}</p>`)+`</div>`; })()}
   <button class="btn p" onclick="shareSettle('${m.id}')">${icon('share',17)} 정산 내역 공유</button>
+  ${!window.CLOUD && !m.settled && list.some(r=>r.net<0 && r.id!=='me' && !(m.paidBy||{})[r.id]) ? `<button class="demo" onclick="demoPaidOthers('${m.id}')">시연용: 다른 참여자들이 송금을 완료한 것처럼 처리하기</button>` : ''}
   <p class="tiny center" style="margin:4px 0 6px;line-height:1.6">밋픽은 송금 내용을 안내해드려요.<br>실제 송금은 각자 직접 해주세요.</p>
   </div>${bottomNav('meet')}`;
 };
+/* 정산 완료 체크: 내가 보낼 돈이 있는 사람이 직접 눌러요. 보낼 사람 모두가 체크하면 모임이 자동으로 '완료'가 돼요 */
+function togglePaid(id){
+  const m = findMeeting(id); if(!m || m.settled) return;
+  m.paidBy = m.paidBy || {};
+  if(m.paidBy.me) delete m.paidBy.me; else m.paidBy.me = true;
+  checkAllSettled(m); save(); rerender();
+  if(m.settled) showToast('모든 참여자가 정산을 마쳤어요! 모임이 완료로 바뀌었어요 🎉'); else showToast(m.paidBy.me ? '정산 완료로 표시했어요' : '정산 완료 표시를 취소했어요');
+}
+function checkAllSettled(m){
+  if(m.settled) return;
+  const owers = calculateSettlement(m).list.filter(r=>r.net<0);
+  if(owers.length && owers.every(r=>(m.paidBy||{})[r.id])){
+    m.settled = true; m.status = 'done';
+    m.chat.push({who:'sys', text:'✅ 모든 참여자의 정산이 완료되었어요.', t:Date.now()});
+    addNotice('settle', `「${m.name}」 정산이 완료되었어요`, '모임이 완료 상태로 바뀌었어요', '#/result/'+m.id);
+  }
+}
+function demoPaidOthers(id){
+  const m = findMeeting(id); m.paidBy = m.paidBy||{};
+  calculateSettlement(m).list.filter(r=>r.net<0 && r.id!=='me').forEach(r=>{ m.paidBy[r.id] = true; });
+  checkAllSettled(m); save(); rerender();
+}
 async function copyAcct(pid){ const P = PEOPLE[pid]||{}; const ok = await copyText(P.acct||''); showToast(ok?`${personName(pid)}님 계좌번호가 복사되었어요 (${P.bank} ${P.acct})`:'복사에 실패했어요.'); }
 function shareSettle(id){
   const m = findMeeting(id), {list, tx} = calculateSettlement(m), total = m.expenses.reduce((a,e)=>a+e.amount,0);
