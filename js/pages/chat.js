@@ -29,7 +29,6 @@ screens.chat = id => { const m = findMeeting(id); if(!m) return notFound();
     <div class="prog"><div style="width:${Math.min(100,st*33+18)}%"></div></div></div>`
     :`<button class="aibtn" onclick="runAI('${m.id}')" ${m.chat.filter(c=>c.who!=='sys').length?'':'disabled style="opacity:.5"'}>${icon('spark',16)} AI 대화 정리<span class="demotag">데모</span></button>`}
    <div class="chatin"><input id="chatIn" placeholder="메시지를 입력하세요" maxlength="300" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendMsg('${m.id}')"><button class="sendb" onclick="sendMsg('${m.id}')">${icon('send',19)}</button></div>
-   <p class="tiny center" style="margin-top:6px">${m.confirmed?`${icon('refresh',12,'vertical-align:-2px')} 일정이 확정되어 모든 참여자에게 공유되었습니다.`:'일정 조율이 진행 중이에요.'}</p>
   </div>${bottomNav('meet')}`;
 };
 const DEMO_REPLIES = ['좋아요! 👍','확인했어요~','오 그거 좋다!','네네 그렇게 해요 ㅎㅎ','완전 찬성이에요!','알겠어요 🙂','그럼 그날 봬요!'];
