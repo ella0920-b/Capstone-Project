@@ -89,8 +89,13 @@ if(CLOUD){ (function(){
   function safeRerender(){
     if(!state || !ready) return;
     const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-    if(typing || (typeof drag !== 'undefined' && drag)){ pendingRender = true; return; }
-    const {name} = parseRoute();
+    const {name, id} = parseRoute();
+    const chatLive = name==='chat' && typeof refreshChatMsgs==='function' && qs('#msgs');
+    if(!chatLive && (typing || (typeof drag !== 'undefined' && drag))){ pendingRender = true; return; }
+    if(name==='chat' && typeof refreshChatMsgs==='function' && qs('#msgs')){      // 채팅: 입력 중에도 새 메시지를 바로 보여줘요
+      const near = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
+      if(refreshChatMsgs(id)){ if(near) window.scrollTo({top:document.body.scrollHeight}); return; }
+    }
     PUBLIC_ROUTES.includes(name) ? renderPage() : rerender();
   }
   document.addEventListener('focusout', () => { if(pendingRender){ pendingRender = false; setTimeout(safeRerender, 150); } });
