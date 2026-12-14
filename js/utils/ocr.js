@@ -105,16 +105,29 @@ function parseReceipt(text){
  * assets/영수증.jpg 처럼 미리 준비한 영수증 사진은 파일 이름으로 알아보고, 정해 둔 내용을 바로 채워요.
  * (실제 서비스에서는 이 목록을 지우고 서버의 영수증 OCR/AI 인식을 쓰세요.) */
 const DEMO_RECEIPTS = [
-  { match: /영수증|receipt/i,
+  { match: /영수증|receipt/i, kw: /달맞이|바베큐|바베규|성수|소금바/,
     store: '달맞이광장바베큐 성수점',
     items: '저녁 술자리',
     amount: 76000,
     detail: { store:'달맞이광장바베큐 성수점', date:'2026년 6월 27일 21:27', people:4,
       orders:[ {name:'소금바베큐', price:26000, qty:1}, {name:'산청흑돼지 소시지와 매쉬감자', price:26000, qty:1}, {name:'카스 맥주', price:5500, qty:2}, {name:'마스터퓨어카스', price:6500, qty:2}, {name:'직원 호출', price:0, qty:1} ],
-      supply:69093, vat:6907, total:76000 } }
+      supply:69093, vat:6907, total:76000 } },
+  { match: /영수증|receipt|에트레|베이크|빵|bake|bread/i, spec: /에트레|베이크|빵|bake|bread/i, kw: /에트레|베이크|소금빵|슈크림|잠봉|뵈르/,
+    store: '에트레베이크하우스',
+    items: '카페 간식',
+    amount: 37500,
+    detail: { store:'에트레베이크하우스', date:'2025년 10월 23일 15:51',
+      orders:[ {name:'마늘소금빵', price:6000, qty:1}, {name:'피자소금빵', price:7000, qty:1}, {name:'잠봉뵈르', price:7500, qty:1}, {name:'초코슈크림', price:6500, qty:1}, {name:'아이스티', price:5000, qty:1}, {name:'아메리카노 ic', price:5500, qty:1} ],
+      total:37500 } }
 ];
 async function readReceipt(dataUrl, fileName=''){
-  const demo = DEMO_RECEIPTS.find(d=>d.match.test(fileName||''));
+  let cands = DEMO_RECEIPTS.filter(d=>d.match.test(fileName||''));
+  const spec = cands.filter(d=>d.spec && d.spec.test(fileName||'')); if(spec.length) cands = spec;      // 파일 이름에 매장 특징(예: 에트레베이크·빵)이 있으면 바로 확정
+  /* 파일 이름만으로 하나로 정해지지 않으면(예: '영수증.jpg'), 사진 속 글자를 읽어 어느 영수증인지 가려요. 못 읽으면 첫 번째 */
+  if(cands.length>1 && dataUrl){
+    try{ const t = await Promise.race([ocrText(dataUrl), new Promise(r=>setTimeout(()=>r(''),15000))]); const hit = cands.find(d=>d.kw && d.kw.test(t||'')); if(hit) cands = [hit]; }catch(e){}
+  }
+  const demo = cands[0];
   if(demo){ await new Promise(r=>setTimeout(r,3200)); return {store:demo.store, items:demo.items, amount:demo.amount, detail:demo.detail, text:''}; }
   const text = await ocrText(dataUrl); const r = parseReceipt(text); r.text = text; return r;
 }

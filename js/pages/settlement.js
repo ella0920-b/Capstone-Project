@@ -50,14 +50,14 @@ function receiptDetail(d){
   return `<div class="card rdet"><div class="sec" style="font-size:14px">${icon('receipt',17,'color:var(--mint)')} 영수증 인식 내용</div>
    <div class="kv"><span class="k">매장명</span><b>${escapeHtml(d.store)}</b></div>
    <div class="kv"><span class="k">방문일시</span><b>${escapeHtml(d.date)}</b></div>
-   <div class="kv"><span class="k">인원수</span><b>${d.people}명</b></div>
+   ${d.people?`<div class="kv"><span class="k">인원수</span><b>${d.people}명</b></div>`:''}
    <div class="hr"></div><div class="tiny" style="margin-bottom:4px">주문 내역</div>
    ${d.orders.map((o,i)=>`<div class="ord"><span>${i+1}. ${escapeHtml(o.name)}</span><span class="tiny">${won(o.price)} × ${o.qty}</span><b>${won(o.price*o.qty)}</b></div>`).join('')}
    <div class="hr"></div>
-   <div class="kv"><span class="k">공급가액</span><span>${won(d.supply)}</span></div>
-   <div class="kv"><span class="k">부가세</span><span>${won(d.vat)}</span></div>
+   ${d.supply!=null?`<div class="kv"><span class="k">공급가액</span><span>${won(d.supply)}</span></div>`:''}
+   ${d.vat!=null?`<div class="kv"><span class="k">부가세</span><span>${won(d.vat)}</span></div>`:''}
    <div class="kv"><span class="k"><b style="color:var(--ink)">총 결제 금액</b></span><b style="color:var(--mint-d);font-size:16px">${won(d.total)}</b></div>
-   <div class="chip" style="width:100%;justify-content:center;margin-top:10px">1인당 ${won(d.total)} ÷ ${d.people}명 = <b style="margin-left:4px">${won(Math.round(d.total/d.people))}</b></div></div>`;
+   ${d.people?`<div class="chip" style="width:100%;justify-content:center;margin-top:10px">1인당 ${won(d.total)} ÷ ${d.people}명 = <b style="margin-left:4px">${won(Math.round(d.total/d.people))}</b></div>`:''}</div>`;
 }
 /* 스캔 화면: 영수증 사진을 화면 가득 띄우고 위아래로 훑는 빛줄기를 보여줘요 */
 function showScan(src){ hideScan(); const d = document.createElement('div'); d.id = 'scanOv';
