@@ -156,9 +156,9 @@ screens.common = id => { const m = findMeeting(id); if(!m) return notFound();
    <div class="cntrow" style="${cols};margin-top:10px">${cs.map(c=>`<div class="cntcell ${c.n===tot?'all':''}"><small>${formatDateShort(c.s)}<br>(${WEEKDAYS[parseDate(c.s).getDay()]})</small><b>${c.n}명</b>${c.n===tot?'<span class="badge nodot" style="margin-top:5px;font-size:10px">모두 가능</span>':''}</div>`).join('')}</div>
 </div>
   <div class="card"><div class="between" style="margin-bottom:8px"><div class="sec" style="font-size:13.5px;margin:0">${icon('users',16,'color:var(--mint)')} 참여자별 일정표</div>
-   <div style="display:flex;gap:6px"><button class="chip" id="refbtn" style="height:26px;font-size:11.5px" onclick="refreshSchedule('${m.id}')">${icon('refresh',12)} 새로고침</button>
-   <button class="chip" style="height:26px;font-size:11.5px" onclick="goTo('#/avail/${m.id}')">내 시간 수정 ${icon('chev',12)}</button></div></div>
-   <p class="muted" style="font-size:12px;line-height:1.4;margin:-2px 0 8px">참여자들이 선택한 시간이 겹칠수록 진하게 표시돼요.</p>
+   <button class="chip" style="height:26px;font-size:11.5px" onclick="goTo('#/avail/${m.id}')">내 시간 수정 ${icon('chev',12)}</button></div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 8px"><p class="muted" style="font-size:12px;line-height:1.4;margin:0">참여자들이 선택한 시간이 겹칠수록 진하게 표시돼요.</p>
+   <button class="chip" id="refbtn" style="height:26px;font-size:11.5px;flex:none" onclick="refreshSchedule('${m.id}')">${icon('refresh',12)} 새로고침</button></div>
    ${heatGrid(m)}
    ${unsubmitted.length?`<p class="tiny center" style="margin-top:8px">아직 제출하지 않은 사람: ${unsubmitted.map(personName).map(escapeHtml).join(', ')}</p>
    ${!window.CLOUD && unsubmitted.some(k=>k!=='me')?`<button class="demo" onclick="fillDemoVotes('${m.id}')">시연용: 제출 안 한 가상 친구들의 가능 시간 채우기</button>`:''}`:''}</div>
