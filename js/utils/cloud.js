@@ -234,7 +234,7 @@ if(CLOUD){ (function(){
     const v = inv[code];
     return `<div class="screen nonav">${head}
     <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${icon('users',44)}</div></div>
-    <div class="ttl">${escapeHtml(v.name)}에 초대되었어요!</div><p class="desc">아래 정보를 확인하고,<br>참여 여부를 선택해주세요.</p></div>
+    <div class="ttl">[${escapeHtml(v.name)}] 초대장이 도착했어요!</div><p class="desc">아래 정보를 확인하고,<br>참여 여부를 선택해주세요.</p></div>
     <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>
      <div><h3 style="font-size:16px">${escapeHtml(v.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${escapeHtml(v.desc||'')}</div></div></div>
      <div class="hr"></div>

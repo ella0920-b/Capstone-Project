@@ -57,7 +57,8 @@ screens.invite = id => { const m = findMeeting(id); if(!m) return notFound();
   ${!window.CLOUD && others.length && m.members.length<4?`<button class="demo" onclick="demoFriends('${m.id}')">시연용: 가상 친구 ${Math.min(3,others.length)}명이 코드로 참여한 것처럼 추가하기</button>`:''}
   </div>`;
 };
-async function copyInvite(id){ const ok = await copyText(inviteUrl(findMeeting(id))); showToast(ok?'초대 링크가 복사되었어요!':'복사에 실패했어요.'); }
+const inviteMsg = m => `[${m.name}] 초대장이 도착했어요!\n${inviteUrl(m)}`;
+async function copyInvite(id){ const ok = await copyText(inviteMsg(findMeeting(id))); showToast(ok?'초대 링크가 복사되었어요! 그대로 붙여넣어 보내세요':'복사에 실패했어요.'); }
 async function copyCode(id){ const ok = await copyText(findMeeting(id).code); showToast(ok?'초대 코드가 복사되었어요!':'복사에 실패했어요.'); }
 function demoFriends(id){
   const m = findMeeting(id); const add = Object.keys(PEOPLE).filter(k=>k!=='me' && !m.members.includes(k)).slice(0,3);
@@ -75,7 +76,7 @@ screens.join = code => {
   const joined = isMember(m);
   return `<div class="screen nonav">${pageHeader({title:'초대 코드 접속', back:'#/', bell:false, center:true})}
   <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${icon('users',44)}</div></div>
-  <div class="ttl">${escapeHtml(m.name)}에 초대되었어요!</div><p class="desc">${joined?'이미 참여 중인 모임이에요.':'아래 정보를 확인하고,<br>참여 여부를 선택해주세요.'}</p></div>
+  <div class="ttl">[${escapeHtml(m.name)}] 초대장이 도착했어요!</div><p class="desc">${joined?'이미 참여 중인 모임이에요.':'아래 정보를 확인하고,<br>참여 여부를 선택해주세요.'}</p></div>
   <div class="card"><div class="mcard"><div class="bigico" style="width:58px;height:58px;border-radius:16px;background:var(--mint-ll);box-shadow:none">${icon('calp',30)}</div>
    <div><h3 style="font-size:16px">${escapeHtml(m.name)}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${escapeHtml(m.desc||'')}</div></div></div>
    <div class="hr"></div>
