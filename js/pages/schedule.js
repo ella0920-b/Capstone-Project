@@ -219,7 +219,7 @@ function heatGrid(m){
     ? `<div class="legend heat"><span><i style="background:var(--mint);border-radius:3px"></i>${escapeHtml(personName(only))}님 가능</span><span><i style="background:#f4f4f4;border-radius:3px"></i>없음</span></div>`
     : `<div class="legend heat"><span>1명</span><i class="bar" style="background:linear-gradient(90deg,rgba(69,201,167,${(.14+.86/tot).toFixed(2)}),rgba(69,201,167,1))"></i><span>${tot}명 모두</span><span style="margin-left:8px"><i style="background:#f4f4f4;border-radius:3px"></i>없음</span></div>`;
   const hlLegend = hl ? `<div class="legend heat" style="margin-top:6px"><span><i class="hlsw"></i>${formatDateKo(hl.d)} ${slotToTime(hl.from)} 선택한 일정</span></div>` : '';
-  return `${chips}${nav}<div class="tg heat" style="grid-template-columns:26px repeat(${cols.length},1fr)"><div></div>${head}${body}</div>${legend}${hlLegend}`;
+  return `${chips}${nav}<div class="tg heat" style="grid-template-columns:26px repeat(${cols.length},1fr)"><div></div>${head}${body}</div>${hlLegend}`;
 }
 function pickSum(m){ const tot = m.members.length, n = m.members.filter(k=>m.avail[k]?.slots[uiState.pick]?.includes(timeToSlot(uiState.pickTime))).length;
   return `${icon('cal',15,'vertical-align:-2px;color:var(--sub)')} <b>${formatDateKo(uiState.pick)} ${formatTime(uiState.pickTime)}</b> <span class="tiny">(${n===tot?'모든 참여자 가능':`${tot}명 중 ${n}명 가능`})</span>`; }
