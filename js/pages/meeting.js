@@ -115,7 +115,7 @@ screens.meeting = id => { const m = findMeeting(id); if(!m) return notFound();
   const C = 2*Math.PI*36;
   const canManage = m.owner==='me'||m.status==='done';
   const total = m.expenses.reduce((a,e)=>a+e.amount,0);
-  return `<div class="screen room">${pageHeader({title:`<span class="logo" style="display:inline-flex;align-items:center;gap:6px">${logoMark(24)}MEETPICK</span>`, back:'#/meetings'})}
+  return `<div class="screen room">${pageHeader({title:'모임방', back:'#/meetings', center:true})}
   ${meetingHeader(m,'',canManage?`<div class="mact"><button onclick="askEdit('${m.id}')" aria-label="모임 편집">${icon('edit',19)}</button><button class="del" onclick="askDelete('${m.id}')" aria-label="모임 삭제">${icon('trash',19)}</button></div>`:'')}
   <div class="card"><div class="sec" style="flex-wrap:wrap">${icon('cal',18,'color:var(--mint)')} 실시간 참여 현황 & 일정 등록 현황
    <span class="chip" style="margin-left:auto;height:26px;font-size:11.5px">${m.confirmed?'일정 확정 완료':`등록 기간 ~${formatDateShort(m.periodEnd)}`}</span></div>

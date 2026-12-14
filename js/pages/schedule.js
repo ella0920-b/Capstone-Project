@@ -4,7 +4,7 @@ screens.candidates = id => { const m = findMeeting(id); if(!m) return notFound()
   if(!uiState.cal || uiState.calFor!=='c'+id){ uiState.cal = m.periodStart.slice(0,7); uiState.calFor = 'c'+id; uiState.cands = [...m.candidates]; }
   const cls = s => { if(s<m.periodStart || s>m.periodEnd) return 'dis'; return 'can ' + (uiState.cands.includes(s)?'sel':''); };
   const sorted = uiState.cands.slice().sort();
-  return `<div class="screen">${pageHeader({title:'일정', back:'#/meeting/'+m.id})}
+  return `<div class="screen">${pageHeader({title:'일정 후보 설정', back:'#/meeting/'+m.id, center:true})}
   ${meetingHeader(m)}
   <div class="card"><div class="sec"><span class="bar"></span>일정 후보 설정</div>
    <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">일정 등록 기간(${formatDateShort(m.periodStart)} ~ ${formatDateShort(m.periodEnd)}) 중 모임에서 논의할 날짜를 선택하세요!</p>
@@ -39,7 +39,7 @@ screens.avail = id => { const m = findMeeting(id); if(!m) return notFound();
   for(let h=GRID_START_HOUR; h<GRID_END_HOUR; h++){
     body += `<div class="tl">${String(h).padStart(2,'0')}</div>` + cols.map(d=>`<div class="hb">${[0,1].map(k=>{ const i = h*2+k; return `<i data-d="${d}" data-s="${i}" class="${uiState.sset.has(slotKey(d,i))?'on':''}"></i>`; }).join('')}</div>`).join('');
   }
-  return `<div class="screen room avl">${pageHeader({title:`<span class="logo" style="display:inline-flex;align-items:center;gap:6px">${logoMark(24)}MEETPICK</span>`, back:'#/meeting/'+m.id})}
+  return `<div class="screen room avl">${pageHeader({title:'내 일정 등록', back:'#/meeting/'+m.id, bell:false, center:true})}
   ${meetingHeader(m)}
   <div class="card"><div class="sec">${icon('cal',18,'color:var(--mint)')} 개인별 가능 시간 입력</div>
    <p class="muted" style="font-size:12px;line-height:1.4;margin:-2px 0 8px">참석할 수 있는 시간을 드래그해서 색칠하세요. 날짜(맨 위)를 누르면 그 날 전체를 칠하거나 지워요.</p>
@@ -114,7 +114,7 @@ screens.common = id => { const m = findMeeting(id); if(!m) return notFound();
   const canConfirm = !!selDate;
   const durTxt = w => { const d = (w.end-w.start)/2, h = Math.floor(d); return (h?h+'시간':'') + (d%1?(h?' ':'')+'30분':''); };
   const cols = `grid-template-columns:repeat(${Math.min(cs.length,5)},1fr)`;
-  return `<div class="screen">${pageHeader({title:'일정', back:'#/meeting/'+m.id})}
+  return `<div class="screen">${pageHeader({title:'공통 일정 확인', back:'#/meeting/'+m.id, center:true})}
   ${meetingHeader(m)}
   <div class="card">   <b style="font-size:13px">${icon('cal',15,'color:var(--mint);vertical-align:-3px')} 날짜별 참여 현황</b>
    <div class="cntrow" style="${cols};margin-top:10px">${cs.map(c=>`<div class="cntcell ${c.n===tot?'all':''}"><small>${formatDateShort(c.s)}<br>(${WEEKDAYS[parseDate(c.s).getDay()]})</small><b>${c.n}명</b>${c.n===tot?'<span class="badge nodot" style="margin-top:5px;font-size:10px">모두 가능</span>':''}</div>`).join('')}</div>
@@ -181,7 +181,7 @@ screens.confirmed = id => { const m = findMeeting(id); if(!m) return notFound();
   if(!m.confirmed) return screens.common(id);
   const ok = m.members.filter(k=>!m.avail[k] || m.avail[k].dates.includes(m.confirmed.date));
   const allOk = ok.length===m.members.length;
-  return `<div class="screen">${pageHeader({title:'일정', back:'#/meeting/'+m.id})}
+  return `<div class="screen">${pageHeader({title:'확정된 일정', back:'#/meeting/'+m.id, center:true})}
   ${meetingHeader(m)}
   <div class="card center"><div class="okcircle" style="width:46px;height:46px;margin:0 auto">${icon('check',24,'stroke-width:3')}</div>
    <b style="display:block;font-size:16.5px;margin-top:10px">최종 일정이 확정되었습니다!</b>
