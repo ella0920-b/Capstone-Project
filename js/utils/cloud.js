@@ -47,6 +47,7 @@ if(CLOUD){ (function(){
     m.expenses = (m.expenses||[]).map(e=>({...e, payer:id(e.payer), participants:(e.participants||[]).map(id)}));
     m.chat = (m.chat||[]).map(c=>({...c, who:id(c.who)}));
     m.paidBy = Object.fromEntries(Object.entries(m.paidBy||{}).map(([k,v])=>[id(k), v]));
+    m.polls = Object.fromEntries(Object.entries(m.polls||{}).map(([pid,p])=>[pid, {...p, votes:Object.fromEntries(Object.entries(p.votes||{}).map(([k,v])=>[id(k), v]))}]));
     m.candidates = m.candidates||[]; m.memberInfo = m.memberInfo||{};
     return m;
   }
@@ -58,6 +59,7 @@ if(CLOUD){ (function(){
     r.expenses = (r.expenses||[]).map(e=>({...e, payer:id(e.payer), participants:(e.participants||[]).map(id)}));
     r.chat = (r.chat||[]).map(c=>({...c, who:id(c.who)}));
     r.paidBy = Object.fromEntries(Object.entries(r.paidBy||{}).map(([k,v])=>[id(k), v]));
+    r.polls = Object.fromEntries(Object.entries(r.polls||{}).map(([pid,p])=>[pid, {...p, votes:Object.fromEntries(Object.entries(p.votes||{}).map(([k,v])=>[id(k), v]))}]));
     r.memberIds = r.members.slice();
     return r;
   }
@@ -69,6 +71,14 @@ if(CLOUD){ (function(){
         const a = prev[k]||{}, b = next[k]||{};
         for(const u of Object.keys(b)) if(!same(a[u], b[u])) upd[k+'.'+u] = b[u];
         for(const u of Object.keys(a)) if(!(u in b)) upd[k+'.'+u] = FV.delete();
+      } else if(k==='polls'){
+        const a = prev.polls||{}, b = next.polls||{};
+        for(const pid of Object.keys(b)){
+          if(!a[pid]) upd['polls.'+pid] = b[pid];
+          else { const av = a[pid].votes||{}, bv = b[pid].votes||{};
+            for(const u of Object.keys(bv)) if(!same(av[u], bv[u])) upd['polls.'+pid+'.votes.'+u] = bv[u];
+            for(const u of Object.keys(av)) if(!(u in bv)) upd['polls.'+pid+'.votes.'+u] = FV.delete(); }
+        }
       } else if(k==='chat' && Array.isArray(prev.chat) && next.chat.length>=prev.chat.length && same(next.chat.slice(0,prev.chat.length), prev.chat)){
         const add = next.chat.slice(prev.chat.length); if(add.length) upd.chat = FV.arrayUnion(...add);
       } else if(!same(prev[k], next[k])) upd[k] = next[k];
@@ -109,7 +119,7 @@ if(CLOUD){ (function(){
       const was = oldN[m.id]; if(was===undefined) return;
       const fresh = (m.chat||[]).slice(was).filter(c=>c.who!=='me' && c.who!=='sys'); if(!fresh.length) return;
       if(name==='chat' && id===m.id) return;
-      const last = fresh[fresh.length-1]; if(typeof showChatBanner==='function') showChatBanner(m, last.who, last.text);
+      const last = fresh[fresh.length-1]; if(typeof showChatBanner==='function') showChatBanner(m, last.who, typeof chatPreview==='function' ? chatPreview(last) : last.text);
     });
   }
 

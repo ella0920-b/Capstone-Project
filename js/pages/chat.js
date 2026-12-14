@@ -8,7 +8,7 @@ function chatMsgsHtml(m){
     if(day!==last){ last = day; const d = new Date(c.t); sep = `<div class="dsep"><span>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일</span></div>`; }
     if(c.who==='sys') return sep + `<div class="dsep"><span style="background:#fff;border:1px solid var(--line)">${escapeHtml(c.text)}</span></div>`;
     const me = c.who==='me';
-    return sep + `<div class="msg ${me?'me':''}">${me?'':avatar(c.who,36)}<div style="${me?'text-align:right':''}">${me?'':`<div class="nm">${escapeHtml(personName(c.who))}</div>`}<div class="row" style="align-items:flex-end;gap:6px;${me?'flex-direction:row-reverse':''}"><div class="bub" style="text-align:left">${escapeHtml(c.text)}</div><span class="tm">${formatClock(c.t)}</span></div></div></div>`;
+    return sep + `<div class="msg ${me?'me':''}">${me?'':avatar(c.who,36)}<div style="${me?'text-align:right':''}">${me?'':`<div class="nm">${escapeHtml(personName(c.who))}</div>`}<div class="row" style="align-items:flex-end;gap:6px;${me?'flex-direction:row-reverse':''}">${chatBubble(m,c)}<span class="tm">${formatClock(c.t)}</span></div></div></div>`;
   }).join('');
   return msgs || '<div class="empty"><div class="em">💬</div>첫 메시지를 남겨보세요!</div>';
 }
@@ -28,7 +28,7 @@ screens.chat = id => { const m = findMeeting(id); if(!m) return notFound();
     <div class="steps">${['채팅 내용 분석','주요 의견 추출','결정 사항 정리'].map((t,i)=>`<div class="step ${i<st?'done':i===st?'cur':''}"><i></i>${t}</div>`).join('')}</div>
     <div class="prog"><div style="width:${Math.min(100,st*33+18)}%"></div></div></div>`
     :`<button class="aibtn" onclick="runAI('${m.id}')" ${m.chat.filter(c=>c.who!=='sys').length?'':'disabled style="opacity:.5"'}>${icon('spark',16)} AI 대화 정리<span class="demotag">데모</span></button>`}
-   <div class="chatin"><input id="chatIn" placeholder="메시지를 입력하세요" maxlength="300" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendMsg('${m.id}')"><button class="sendb" onclick="sendMsg('${m.id}')">${icon('send',19)}</button></div>
+   <div class="chatin"><button class="plusb" onclick="openAttach('${m.id}')" aria-label="사진·투표·게임 보내기">${icon('plus',22)}</button><input id="chatIn" placeholder="메시지를 입력하세요" maxlength="300" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendMsg('${m.id}')"><button class="sendb" onclick="sendMsg('${m.id}')">${icon('send',19)}</button></div>
   </div>${bottomNav('meet')}`;
 };
 const DEMO_REPLIES = ['좋아요! 👍','확인했어요~','오 그거 좋다!','네네 그렇게 해요 ㅎㅎ','완전 찬성이에요!','알겠어요 🙂','그럼 그날 봬요!'];

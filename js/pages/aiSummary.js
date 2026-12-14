@@ -2,7 +2,7 @@
 /* AI 요약 (규칙 기반 분석) */
 const SUPPLY_KEYWORDS = ['돗자리','간식','음료','음식','도시락','과자','치킨','피자','고기','술','맥주','생수','텐트','의자','보드게임','케이크','선물','블루투스 스피커','스피커','카메라','커피','과일','김밥','떡볶이','쓰레기봉투','물티슈','담요'];
 function makeDemoSummary(m){
-  const msgs = m.chat.filter(c=>c.who!=='sys');
+  const msgs = m.chat.filter(c=>c.who!=='sys' && c.text);
   const text = msgs.map(c=>c.text).join(' ');
   const mentioned = SUPPLY_KEYWORDS.filter(it=>text.includes(it)).filter((it,_,arr)=>!(it==='스피커' && arr.includes('블루투스 스피커')));
   const assign = {};
