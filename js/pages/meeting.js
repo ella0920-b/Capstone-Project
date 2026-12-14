@@ -10,8 +10,8 @@ screens.create = () => `<div class="screen nonav create">${pageHeader({title:'�
    <p class="tiny" style="margin:-2px 0 8px">참여자들이 가능한 날짜를 입력할 수 있는 기간이에요</p>
    <div class="presets"><button type="button" class="chip" onclick="setPeriod(7)">일주일</button><button type="button" class="chip" onclick="setPeriod(30)">한 달</button><button type="button" class="chip" onclick="setPeriod(60)">두 달</button></div>
    <div class="row" style="gap:8px"><input class="inp" type="date" id="cS" min="${todayString()}" value="${todayString()}"><span class="muted">~</span><input class="inp" type="date" id="cE" min="${todayString()}"></div></div>
-  <div class="field dlf"><label>일정 입력 마감시간 <span class="opt">(선택)</span><span class="dlcus" id="dlCus" style="${uiState.dl==='nh'||uiState.dl==='nd'?'display:inline-flex':''}"><input class="inp" id="dlN" type="number" inputmode="numeric" min="1" value="${uiState.dlN||12}" oninput="uiState.dlN=this.value"><b id="dlU">${uiState.dl==='nd'?'일':'시간'}</b> 후</span></label>
-   <div class="dlchips" id="dlChips">${[['1h','1시간'],['3h','3시간'],['6h','6시간'],['nh','N시간'],['1d','1일'],['nd','N일'],['none','등록 안 함']].map(([k,t])=>`<button type="button" class="chip${(uiState.dl||'none')===k?' on':''}" data-k="${k}" onclick="setDeadline('${k}')">${t}</button>`).join('')}</div></div>
+  <div class="field dlf"><label>일정 입력 마감시간 <span class="opt">(선택)</span><span class="dlcus" id="dlCus" style="${['nm','nh','nd'].includes(uiState.dl)?'display:inline-flex':''}"><input class="inp" id="dlN" type="number" inputmode="numeric" min="1" value="${uiState.dlN||12}" oninput="uiState.dlN=this.value"><b id="dlU">${uiState.dl==='nd'?'일':uiState.dl==='nm'?'분':'시간'}</b> 후</span></label>
+   <div class="dlchips" id="dlChips">${[['nm','N분'],['1h','1시간'],['3h','3시간'],['6h','6시간'],['nh','N시간'],['1d','1일'],['nd','N일'],['none','등록 안 함']].map(([k,t])=>`<button type="button" class="chip${(uiState.dl||'none')===k?' on':''}" data-k="${k}" onclick="setDeadline('${k}')">${t}</button>`).join('')}</div></div>
   <button class="btn p" onclick="createMeeting()">모임 생성하기</button>
   <button class="btn o" onclick="uiState.cPhoto=null;uiState.dl='none';goTo('#/')">취소</button>
 </div>`;
@@ -39,18 +39,18 @@ async function pickMeetingPhoto(inp, kind){
 function setDeadline(k){
   uiState.dl = k;
   document.querySelectorAll('#dlChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
-  const cus = qs('#dlCus'), custom = k==='nh' || k==='nd';
+  const cus = qs('#dlCus'), custom = k==='nm' || k==='nh' || k==='nd';
   cus.style.display = custom ? 'inline-flex' : 'none';
-  if(custom){ qs('#dlU').textContent = k==='nh' ? '시간' : '일'; const i = qs('#dlN'); i.max = k==='nh' ? 720 : 30; i.focus(); i.select(); }
+  if(custom){ qs('#dlU').textContent = k==='nm' ? '분' : k==='nh' ? '시간' : '일'; const i = qs('#dlN'); i.max = k==='nm' ? 720 : k==='nh' ? 720 : 30; i.focus(); i.select(); }
 }
 function readDeadline(){      // → {ok, ms} / {ok:false, msg}
   const k = uiState.dl || 'none', fixed = {'1h':1,'3h':3,'6h':6,'1d':24};
   if(k==='none') return {ok:true, ms:null};
   let hours = fixed[k];
-  if(k==='nh' || k==='nd'){
-    const n = Number(qs('#dlN').value), max = k==='nh' ? 720 : 30;
-    if(!Number.isInteger(n) || n<1 || n>max) return {ok:false, msg:`마감시간은 1~${max}${k==='nh'?'시간':'일'} 사이의 숫자로 입력해주세요.`};
-    hours = k==='nh' ? n : n*24;
+  if(k==='nm' || k==='nh' || k==='nd'){
+    const n = Number(qs('#dlN').value), max = k==='nd' ? 30 : 720, unit = k==='nm' ? '분' : k==='nh' ? '시간' : '일';
+    if(!Number.isInteger(n) || n<1 || n>max) return {ok:false, msg:`마감시간은 1~${max}${unit} 사이의 숫자로 입력해주세요.`};
+    hours = k==='nm' ? n/60 : k==='nh' ? n : n*24;
   }
   return {ok:true, ms:Date.now()+hours*3600e3};
 }
