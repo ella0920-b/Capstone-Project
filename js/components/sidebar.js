@@ -17,5 +17,10 @@ function renderSidebar(routeName){
     <button class="btn p side-create" onclick="goTo('#/create')">${icon('plus',18)} 모임 만들기</button>
     <nav class="side-nav">${item('home','home','홈','#/')}${item('meet','users','내 모임','#/meetings')}${item('my','user','MY','#/my')}
      <button class="side-item ${routeName==='notices'?'on':''}" onclick="goTo('#/notices')">${icon('bell',21)}<span>알림</span>${hasUnreadNotice()?'<i class="side-dot"></i>':''}</button></nav>
-    <div class="side-user" onclick="goTo('#/profile')">${avatar('me',36,true)}<div><b>${escapeHtml(state.user.name)}님</b><small>${escapeHtml(state.user.email)}</small></div></div>`;
+    <div class="side-user" id="sideUser" onclick="toggleSideMenu(event)" aria-haspopup="true">
+     <div class="side-menu" id="sideMenu"><button onclick="goTo('#/profile')">${icon('user',17)} 프로필 관리</button><button class="out" onclick="logout()">${icon('logout',17)} 로그아웃</button></div>
+     ${avatar('me',36,true)}<div style="flex:1"><b>${escapeHtml(state.user.name)}님</b><small>${escapeHtml(state.user.email)}</small></div><span class="side-caret">${icon('chev',15,'transform:rotate(-90deg)')}</span></div>`;
 }
+/* 닉네임(내 정보)을 누르면 프로필 관리 · 로그아웃 메뉴가 열려요. 바깥을 누르면 닫혀요 */
+function toggleSideMenu(e){ e.stopPropagation(); const m = qs('#sideMenu'); if(m) m.classList.toggle('on'); }
+document.addEventListener('click', e=>{ const m = qs('#sideMenu'); if(m && m.classList.contains('on') && !e.target.closest('#sideMenu')) m.classList.remove('on'); });
