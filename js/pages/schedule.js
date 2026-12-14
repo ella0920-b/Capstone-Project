@@ -1,14 +1,15 @@
 /* schedule.js — 일정 후보 설정, 개인별 가능 시간(드래그), 공통 일정 확인, 최종 확정 */
 /* 8. 일정 후보 설정 */
 screens.candidates = id => { const m = findMeeting(id); if(!m) return notFound();
-  if(!uiState.cal || uiState.calFor!=='c'+id){ uiState.cal = m.periodStart.slice(0,7); uiState.calFor = 'c'+id; uiState.cands = [...m.candidates]; }
-  const cls = s => { if(s<m.periodStart || s>m.periodEnd) return 'dis'; return 'can ' + (uiState.cands.includes(s)?'sel':''); };
+  if(!uiState.cal || uiState.calFor!=='c'+id){ uiState.cal = m.periodStart.slice(0,7); uiState.calFor = 'c'+id; uiState.cands = [...m.candidates]; uiState.rs = null; }
+  const cls = s => { if(s<m.periodStart || s>m.periodEnd) return 'dis'; return 'can ' + (uiState.cands.includes(s)?'sel':'') + (uiState.rs===s?' rs':''); };
   const sorted = uiState.cands.slice().sort();
   return `<div class="screen">${pageHeader({title:'일정 후보 설정', back:'#/meeting/'+m.id, center:true})}
   ${meetingHeader(m)}
   <div class="card"><div class="sec"><span class="bar"></span>일정 후보 설정</div>
    <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">일정 등록 기간(${formatDateShort(m.periodStart)} ~ ${formatDateShort(m.periodEnd)}) 중 모임에서 논의할 날짜를 선택하세요!</p>
-   ${renderCalendar(uiState.cal, cls, 'toggleCand')}
+   <div class="rangehint">${uiState.rs?`<b>${formatDateKo(uiState.rs)}</b> 시작 · 끝나는 날짜를 눌러주세요 <button class="linkbtn" onclick="uiState.rs=null;rerender()">취소</button>`:'시작 날짜를 누르고 <b>끝 날짜를 누르거나</b>, 눌러서 <b>드래그</b>하면 기간이 한 번에 선택돼요'}</div>
+   <div class="rangecal">${renderCalendar(uiState.cal, cls, null)}</div>
    <div class="legend"><span><i style="background:var(--mint)"></i>선택한 날짜</span><span><i style="background:#e3ebe8"></i>등록 기간 외</span></div></div>
   <div class="card"><div class="between" style="margin-bottom:10px"><b style="font-size:14px">선택한 날짜 (${sorted.length}개)</b>
    ${sorted.length?`<button class="mini" onclick="uiState.cands=[];rerender()">${icon('trash',13)} 전체 삭제</button>`:''}</div>
@@ -16,6 +17,41 @@ screens.candidates = id => { const m = findMeeting(id); if(!m) return notFound()
   <button class="btn p" ${sorted.length?'':'disabled'} onclick="saveCands('${m.id}')">${icon('check',18)} 일정 후보 등록하기</button>
   </div>${bottomNav('meet')}`;
 };
+/* 기간 선택: ① 시작일 탭 → 종료일 탭 ② 시작일에서 눌러서 종료일까지 드래그 */
+function addCandRange(a,b,m){
+  if(a>b) [a,b]=[b,a];
+  const d = new Date(a+'T00:00:00'), end = new Date(b+'T00:00:00');
+  for(; d<=end; d.setDate(d.getDate()+1)){ const s = formatYmd(d); if(s>=m.periodStart && s<=m.periodEnd && !uiState.cands.includes(s)) uiState.cands.push(s); }
+}
+(function(){
+  let from = null, last = null, moved = false;
+  const cellAt = (x,y) => { const el = document.elementFromPoint(x,y); const c = el && el.closest && el.closest('.rangecal .d[data-d]'); return c ? c.dataset.d : null; };
+  const paint = () => {
+    document.querySelectorAll('.rangecal .d.rng').forEach(e=>e.classList.remove('rng'));
+    if(!from || !last) return; const lo = from<last?from:last, hi = from<last?last:from;
+    document.querySelectorAll('.rangecal .d[data-d]').forEach(e=>{ if(e.dataset.d>=lo && e.dataset.d<=hi) e.classList.add('rng'); });
+  };
+  document.addEventListener('pointerdown', e=>{
+    const c = e.target.closest && e.target.closest('.rangecal .d[data-d]'); if(!c) return;
+    from = last = c.dataset.d; moved = false;
+  });
+  document.addEventListener('pointermove', e=>{
+    if(!from) return; const s = cellAt(e.clientX, e.clientY); if(!s || s===last) return;
+    last = s; if(s!==from) moved = true; paint();
+  });
+  const finish = e=>{
+    if(!from) return; const a = from, b = last; from = last = null; paint();
+    const m = findMeeting(parseRoute().id); if(!m) return;
+    if(moved && a!==b){ addCandRange(a,b,m); uiState.rs = null; }
+    else if(uiState.rs && uiState.rs!==a){ addCandRange(uiState.rs,a,m); uiState.rs = null; }
+    else if(uiState.rs===a){ if(!uiState.cands.includes(a)) uiState.cands.push(a); uiState.rs = null; }
+    else if(uiState.cands.includes(a)){ uiState.cands.splice(uiState.cands.indexOf(a),1); }
+    else uiState.rs = a;
+    rerender();
+  };
+  document.addEventListener('pointerup', finish);
+  document.addEventListener('pointercancel', ()=>{ from = last = null; paint(); });
+})();
 function toggleCand(s){ const i = uiState.cands.indexOf(s); i<0 ? uiState.cands.push(s) : uiState.cands.splice(i,1); rerender(); }
 function saveCands(id){
   const m = findMeeting(id); m.candidates = uiState.cands.slice().sort();

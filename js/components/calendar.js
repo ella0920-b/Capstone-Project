@@ -8,7 +8,8 @@ function renderCalendar(ym, clsFn, clickFn){
     if(i>=35 && d.getMonth()!==mo-1) break;
     const s = formatYmd(d), out = d.getMonth()!==mo-1;
     const c = out ? 'out' : clsFn(s);
-    const click = !out && c.includes('can') ? `onclick="${clickFn}('${s}')"` : '';
+    const can = !out && c.includes('can');
+    const click = can ? `data-d="${s}"${clickFn?` onclick="${clickFn}('${s}')"`:''}` : '';
     cells += `<div class="d ${c} ${s===todayString()?'today':''}" ${click}><span>${d.getDate()}</span></div>`;
   }
   return `<div class="cal"><div class="calhd"><button onclick="moveCalendarMonth(-1)">${icon('back',18)}</button>${y}년 ${mo}월<button onclick="moveCalendarMonth(1)">${icon('chev',18)}</button></div>

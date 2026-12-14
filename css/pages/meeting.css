@@ -31,6 +31,11 @@
 .d.can span:hover{background:var(--mint-ll)}
 .d.cand span{background:var(--mint-l);color:var(--mint-dd);font-weight:700}
 .d.sel span{background:var(--mint);color:#fff;font-weight:700;box-shadow:0 4px 10px rgba(69,201,167,.4)}
+.rangecal .calg{touch-action:none}
+.rangehint{font-size:12.5px;color:var(--sub);margin:-2px 0 10px;line-height:1.5}
+.rangehint b{color:var(--mint-dd)}
+.d.rs span{background:var(--mint);color:#fff;font-weight:700;box-shadow:0 0 0 3px var(--mint-l)}
+.d.rng span{background:var(--mint-l);color:var(--mint-dd);font-weight:700}
 .d.no span{background:#eef1f0;color:#b3bdba;text-decoration:line-through}
 .d.today span::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--warn)}
 .legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--sub)}
