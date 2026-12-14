@@ -134,7 +134,7 @@ screens.meeting = id => { const m = findMeeting(id); if(!m) return notFound();
    <div class="inforow"><span class="k">${icon('file',15)} 소개</span>${escapeHtml(m.desc||'-')}</div>
    ${total?`<div class="inforow"><span class="k">${icon('won',15)} 지출</span>${formatWon(total)}원</div>`:''}
   </div>
-  <div class="btns2"><button class="btn o" onclick="goTo(scheduleRoute('${m.id}'))">${icon('cal',18,'color:var(--mint)')} 일정 관리 ${icon('chev',15)}</button>
+  <div class="btns2"><button class="btn o" onclick="goTo(scheduleRoute('${m.id}'))">${icon('cal',18,'color:var(--mint)')} 내 일정 등록하기 ${icon('chev',15)}</button>
    <button class="btn o" onclick="goTo('#/settle/${m.id}')">${icon('won',18,'color:var(--mint)')} 정산 관리 ${icon('chev',15)}</button></div>
   <div class="btns2" style="margin-top:8px"><button class="btn s" onclick="goTo('#/chat/${m.id}')">${icon('chat',18)} 모임 채팅방</button>
    <button class="btn s" onclick="goTo('#/invite/${m.id}')">${icon('share',18)} 초대하기</button></div>
