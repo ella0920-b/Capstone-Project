@@ -152,6 +152,17 @@ if(CLOUD){ (function(){
   window.renderPage = function(){ if(ready) _renderPage(); };
 
   /* ---------- 저장: 바뀐 것만 서버로 ---------- */
+  /* 나가기: 참여자 목록에서 빼고, 그 사람의 가능 시간·송금 체크·지출 부담을 함께 지워요 (결제한 지출은 정산에서 제외) */
+  async function leaveMeeting(id, prev){
+    const ref = db.collection('meetings').doc(id), myName = (state && state.user && state.user.name) || (prev && prev.memberInfo && prev.memberInfo[uid] && prev.memberInfo[uid].name) || '참여자';
+    await db.runTransaction(async tx => {
+      const s = await tx.get(ref); if(!s.exists) return; const d = s.data(), exps = d.expenses || [];
+      const kept = exps.filter(e=>e.payer!==uid).map(e=>({...e, participants:(e.participants||[]).filter(p=>p!==uid)})).filter(e=>e.participants.length);
+      const dropped = exps.length - kept.length;
+      tx.update(ref, {memberIds:FV.arrayRemove(uid), members:FV.arrayRemove(uid), ['avail.'+uid]:FV.delete(), ['memberInfo.'+uid]:FV.delete(), ['paidBy.'+uid]:FV.delete(),
+        expenses:kept, chat:FV.arrayUnion({who:'sys', text:`${myName}님이 모임을 나갔어요.${dropped?` (결제·부담 지출 ${dropped}건은 정산에서 제외돼요)`:''}`, t:Date.now()})});
+    });
+  }
   window.save = function(){
     if(!state || !uid) return true;
     const fail = e => { console.error(e); showToast(errMsg(e)); };
@@ -177,7 +188,7 @@ if(CLOUD){ (function(){
       if(seen.has(id)) continue;
       const prev = lastSynced[id]; delete lastSynced[id];
       if(prev.owner===uid){ const b = db.batch(); b.delete(db.collection('meetings').doc(id)); if(prev.code) b.delete(db.collection('invites').doc(prev.code)); b.commit().catch(fail); }
-      else db.collection('meetings').doc(id).update({memberIds:FV.arrayRemove(uid), members:FV.arrayRemove(uid)}).catch(fail);   // 방장이 아니면 "나가기"
+      else leaveMeeting(id, prev).catch(fail);   // 방장이 아니면 "나가기" 
     }
     return true;
   };
@@ -215,10 +226,10 @@ if(CLOUD){ (function(){
   window.deleteCurrentAccount = async function(){
     try{
       const u = auth.currentUser, b = db.batch();
+      for(const m of state.meetings.filter(m=>m.owner!=='me')) await leaveMeeting(m.id, m);      // 남의 모임에서는 '나가기'와 같이 가능 시간·지출 부담도 정리
       state.meetings.forEach(m=>{
         const ref = db.collection('meetings').doc(m.id);
         if(m.owner==='me'){ b.delete(ref); if(m.code) b.delete(db.collection('invites').doc(m.code)); }
-        else b.update(ref, {memberIds:FV.arrayRemove(uid), members:FV.arrayRemove(uid)});
       });
       b.delete(db.collection('users').doc(uid));
       await b.commit(); await u.delete(); window.logOut(); return {ok:true};

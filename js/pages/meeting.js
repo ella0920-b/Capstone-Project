@@ -134,10 +134,10 @@ screens.meeting = id => { const m = findMeeting(id); if(!m) return notFound();
   if(!isMember(m)) return screens.join(m.code);
   const sub = m.members.filter(k=>m.avail[k]).length, tot = m.members.length, pct = tot?Math.round(sub/tot*100):0;
   const C = 2*Math.PI*36;
-  const canManage = m.owner==='me'||m.status==='done';
+  const canManage = m.owner==='me';
   const total = m.expenses.reduce((a,e)=>a+e.amount,0);
   return `<div class="screen room">${pageHeader({title:'모임방', back:'#/meetings', center:true})}
-  ${meetingHeader(m,'',canManage?`<div class="mact"><button onclick="askEdit('${m.id}')" aria-label="모임 편집">${icon('edit',19)}</button><button class="del" onclick="askDelete('${m.id}')" aria-label="모임 삭제">${icon('trash',19)}</button></div>`:'')}
+  ${meetingHeader(m,'',canManage?`<div class="mact"><button onclick="askEdit('${m.id}')" aria-label="모임 편집">${icon('edit',19)}</button><button class="del" onclick="askDelete('${m.id}')" aria-label="모임 삭제">${icon('trash',19)}</button></div>`:`<div class="mact"><button class="del" onclick="askLeave('${m.id}')" aria-label="모임 나가기">${icon('logout',19)}</button></div>`)}
   <div class="card"><div class="sec" style="flex-wrap:wrap">${icon('cal',18,'color:var(--mint)')} 실시간 참여 현황 & 일정 등록 현황
    <span class="chip" style="margin-left:auto;height:26px;font-size:11.5px">${m.confirmed?'일정 확정 완료':`등록 기간 ~${formatDateShort(m.periodEnd)}`}</span></div>
    <div class="row" style="gap:16px"><div class="ring"><svg width="88" height="88" viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" stroke="#e5f3ee" stroke-width="9" fill="none"/>
@@ -185,6 +185,11 @@ function askDelete(id){ const m = findMeeting(id); if(!m) return;
   openModal(`<h3>「${escapeHtml(m.name)}」 모임을 삭제할까요?</h3><p class="muted" style="margin-bottom:18px;line-height:1.6">일정, 채팅, 정산 기록이 모두 사라지고 되돌릴 수 없어요.${m.members.length>1?`<br>참여 중인 ${m.members.length-1}명에게서도 이 모임이 삭제돼요.`:''}</p>
   <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn d" onclick="doDelete('${id}')">삭제하기</button></div>`); }
 function doDelete(id){ closeModal(); state.meetings = state.meetings.filter(m=>m.id!==id); save(); showToast('모임이 삭제되었어요.'); goTo('#/meetings'); }
+/* 방장이 아닌 참여자가 모임에서 나가기: 내 가능 시간·지출 부담·송금 체크가 모두 빠지고, 남은 사람들끼리 다시 계산돼요 */
+function askLeave(id){ const m = findMeeting(id); if(!m) return;
+  openModal(`<h3>「${escapeHtml(m.name)}」 모임에서 나갈까요?</h3><p class="muted" style="margin-bottom:18px;line-height:1.6">내가 입력한 가능 시간과 정산 내역에서 빠져요.<br>내가 결제한 지출은 정산에서 제외되고, 나머지 참여자끼리 다시 계산돼요.</p>
+  <div class="btns2"><button class="btn o" onclick="closeModal()">취소</button><button class="btn d" onclick="doLeave('${id}')">나가기</button></div>`); }
+function doLeave(id){ closeModal(); state.meetings = state.meetings.filter(m=>m.id!==id); save(); showToast('모임에서 나갔어요.'); goTo('#/meetings'); }
 function finishMeeting(id){ const m = findMeeting(id); m.status = 'done'; save(); showToast('모임이 완료 처리되었어요.'); rerender(); }
 
 

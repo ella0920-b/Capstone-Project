@@ -39,7 +39,9 @@ const timeToSlot = t => { const [h,mm] = t.split(':').map(Number); return h*2 + 
 /* 개인별 정산 계산: 부담 금액(owed), 실제 결제 금액(paid), 최소 송금 목록(tx) */
 function calculateSettlement(m){
   const rows = {}; m.members.forEach(k=>rows[k]={id:k, parts:[], owed:0, paid:0});
-  m.expenses.forEach(e=>{
+  /* 모임을 나간 사람은 정산에서 제외: 부담자에서 빼고, 나간 사람이 결제한 지출은 계산하지 않아요 */
+  const live = new Set(m.members);
+  m.expenses.map(e=>({...e, participants:e.participants.filter(p=>live.has(p))})).filter(e=>live.has(e.payer)).forEach(e=>{
     const n = e.participants.length; if(!n) return;
     const base = Math.floor(e.amount/n), r = e.amount - base*n;
     e.participants.forEach((p,i)=>{ const s = base + (i<r?1:0); if(!rows[p]) rows[p]={id:p,parts:[],owed:0,paid:0}; rows[p].parts.push(s); rows[p].owed += s; });
