@@ -16,11 +16,10 @@ screens.chat = id => { const m = findMeeting(id); if(!m) return notFound();
   const msgs = chatMsgsHtml(m);
   const ai = uiState.ai && uiState.aiFor===id;
   const st = uiState.aiStep||0;
-  return `<div class="screen" style="padding-bottom:calc(${ai?330:200}px + var(--sab))">${pageHeader({title:'모임 채팅방', back:'#/meeting/'+m.id, center:true})}
-  <div class="card tint"><div class="mcard">${meetingThumb(m,56)}<div><h3 style="font-size:16px">${escapeHtml(m.name)} ${statusBadge(m)}</h3>
-   <div class="meta">${icon('pin',13)} ${escapeHtml(m.place||'장소 미정')}</div><div class="meta">${icon('cal',13)} ${meetingWhenText(m)}</div></div></div>
-   <div class="hr"></div><div class="between"><span class="muted" style="font-size:12.5px">${icon('users',14,'vertical-align:-2px')} 참여자 ${m.members.length}명</span>
-   <div class="row" style="gap:6px">${m.members.slice(0,5).map(k=>`<div class="center">${avatar(k,30)}<div style="font-size:9.5px;color:var(--sub);margin-top:2px">${escapeHtml(personName(k))}</div></div>`).join('')}</div></div></div>
+  return `<div class="screen chatpage" style="padding-bottom:calc(${ai?330:200}px + var(--sab))">${pageHeader({title:'모임 채팅방', back:'#/meeting/'+m.id, center:true})}
+  <div class="chatinfo"><div class="mcard">${meetingThumb(m,46)}<div style="flex:1;min-width:0"><h3>${escapeHtml(m.name)} ${statusBadge(m)}</h3>
+   <div class="meta">${icon('pin',13)} ${escapeHtml(m.place||'장소 미정')}</div><div class="meta">${icon('cal',13)} ${meetingWhenText(m)}</div></div>
+   <div class="cpeople"><div class="avs">${m.members.slice(0,4).map(k=>avatar(k,26)).join('')}</div><span>${icon('users',12,'vertical-align:-2px')} ${m.members.length}명</span></div></div></div>
   <div class="msgs" id="msgs">${msgs}</div>
   </div>
   <div class="chatbar">
