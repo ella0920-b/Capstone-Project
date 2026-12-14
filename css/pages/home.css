@@ -1,0 +1,29 @@
+/* home.css — 홈 화면(환영 영역, 빠른 실행 버튼, 목록 아이템) */
+/* hero */
+.hero{display:flex;align-items:center;margin:26px 0 22px}
+.hero h1{font-size:25px;line-height:1.32;font-weight:800}
+.hero p{margin-top:8px;color:var(--sub);font-size:13px;line-height:1.5}
+.blob{position:relative;display:grid;place-items:center}
+.blob::before{content:"";position:absolute;inset:8% -6%;background:radial-gradient(closest-side,#d3f2e7,transparent);border-radius:50%}
+.blob>*{position:relative}
+.bigico{width:86px;height:86px;border-radius:26px;background:#fff;display:grid;place-items:center;color:var(--mint);box-shadow:0 10px 26px rgba(69,201,167,.25)}
+.okcircle{width:78px;height:78px;border-radius:50%;background:var(--mint);display:grid;place-items:center;color:#fff;box-shadow:0 10px 26px rgba(69,201,167,.4);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.center{text-align:center}
+.ttl{font-size:20px;font-weight:800;margin-top:16px}
+.desc{color:var(--sub);font-size:13.5px;line-height:1.55;margin-top:7px}
+
+.banner{display:flex;align-items:center;gap:8px;background:var(--mint-l);border-radius:14px;padding:11px 14px;font-size:13px;font-weight:600;color:var(--mint-dd);margin-bottom:6px;width:100%;text-align:left}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qa button{background:#fff;border:1px solid #e8f2ee;border-radius:var(--r);padding:16px 14px;text-align:left;box-shadow:var(--shadow)}
+.qa button.on{background:var(--mint-l);border-color:#cdeee2}
+.qa b{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;margin-top:10px}
+.qa span{font-size:11.5px;color:var(--sub);display:block;margin-top:3px}
+
+.listitem{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
+.listitem+.listitem{border-top:1px solid var(--line)}
+.thumb{border-radius:14px;display:grid;place-items:center;flex:none}
+.dbox{width:54px;text-align:center;background:var(--mint-ll);border-radius:12px;padding:7px 0;flex:none}
+.dbox small{display:block;font-size:11px;color:var(--sub)}
+.dbox b{font-size:17px}
+.dday{margin-left:auto;background:var(--mint-l);color:var(--mint-d);font-weight:800;font-size:12px;padding:5px 9px;border-radius:9px}

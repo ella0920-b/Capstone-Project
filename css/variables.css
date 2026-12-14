@@ -1,0 +1,16 @@
+/* variables.css — 디자인 토큰(색상·둥글기·그림자). 색을 바꾸고 싶으면 여기만 고치면 돼요. */
+:root{
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px); /* 아이폰 노치·상태바(위), 홈 바(아래) 안전 영역 */
+  --mint:#45c9a7; --mint-d:#23a283; --mint-dd:#17775f; --mint-l:#dff5ee; --mint-ll:#f1fbf7;
+  --ink:#1d2f2a; --sub:#6b7f79; --sub2:#9aaba6; --line:#e3eeea; --card:#fff;
+  --danger:#e5484d; --danger-l:#fdeeee; --warn:#f2a93b;
+  --r:18px; --shadow:0 4px 18px rgba(30,90,75,.07);
+}
+
+/* 폰트·여백 토큰 */
+:root{
+  --font:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --gap-s:8px; --gap-m:12px; --gap-l:18px;
+  --side-w:240px;       /* PC 왼쪽 사이드바 너비 */
+  --content-w:640px;    /* PC 가운데 콘텐츠 최대 너비 */
+}
