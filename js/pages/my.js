@@ -5,7 +5,7 @@ screens.my = () => {
   mine.forEach(m=>{ const r = calculateSettlement(m).list.find(x=>x.id==='me'); if(r) totalSettle += r.owed; });
   const item = (ic,t,s,h) => `<button class="menu" onclick="goTo('${h}')"><span class="ic">${icon(ic,21)}</span><div><b>${t}</b><small>${s}</small></div><span class="chev">${icon('chev',18)}</span></button>`;
   return `<div class="screen">${pageHeader({title:`<span class="logo" style="display:inline-flex;align-items:center;gap:6px">${logoMark(24)}<span><b>MEET</b>PICK</span></span>`, gear:true})}
-  <div class="card tint"><button class="row" style="width:100%;text-align:left;gap:14px" onclick="goTo('#/profile')">${avatar('me',64)}<div style="flex:1"><b style="font-size:18px">${escapeHtml(state.user.name)}님</b><div class="muted" style="font-size:12.5px;margin-top:4px">함께하는 모임이 더 즐거워져요!</div></div>${icon('chev',20,'color:var(--sub)')}</button>
+  <div class="card tint"><button class="row" style="width:100%;text-align:left;gap:14px" onclick="goTo('#/profile')">${avatar('me',64,true)}<div style="flex:1"><b style="font-size:18px">${escapeHtml(state.user.name)}님</b><div class="muted" style="font-size:12.5px;margin-top:4px">함께하는 모임이 더 즐거워져요!</div></div>${icon('chev',20,'color:var(--sub)')}</button>
    <div class="hr" style="background:#d5eee5"></div>
    <div class="stat3" style="grid-template-columns:1fr 1fr 1.3fr"><div><div class="tiny">참여한 모임</div><b style="font-size:16px">${mine.length}개</b></div><div><div class="tiny">완료한 모임</div><b style="font-size:16px">${mine.filter(m=>m.status==='done').length}개</b></div><div><div class="tiny">총 정산 금액</div><b style="font-size:16px">${formatWon(totalSettle)}원</b></div></div></div>
   <div class="sec" style="margin:18px 2px 10px">개인 메뉴</div>
@@ -52,7 +52,7 @@ screens.notif = () => { if(uiState.nfFor!=='n'){ uiState.nf = {...state.notif}; 
 screens.account = () => {
   const item = (ic,t,s,fn,red) => `<button class="menu ${red?'red':''}" onclick="${fn}"><span class="ic">${icon(ic,21)}</span><div><b>${t}</b><small>${s}</small></div><span class="chev">${icon('chev',18)}</span></button>`;
   return `<div class="screen">${pageHeader({title:'계정 설정', back:'#/my', bell:false, center:true})}
-  <div class="card tint row" style="gap:16px;padding:20px">${avatar('me',72)}<div><b style="font-size:18px">${escapeHtml(state.user.name)}님</b><div class="muted" style="font-size:13px;margin-top:4px">${escapeHtml(state.user.email)}</div></div></div>
+  <div class="card tint row" style="gap:16px;padding:20px">${avatar('me',72,true)}<div><b style="font-size:18px">${escapeHtml(state.user.name)}님</b><div class="muted" style="font-size:13px;margin-top:4px">${escapeHtml(state.user.email)}</div></div></div>
   ${item('user','계정 정보','이메일, 닉네임 등 계정 정보를 확인할 수 있어요','accInfo()')}
   ${item('bank','계좌 관리',state.user.acct?`${escapeHtml(state.user.bank)} ${maskAcct(state.user.acct)}`:'정산용 계좌번호를 등록할 수 있어요 (선택)','goTo(\'#/bank\')')}
   ${item('lock','비밀번호 변경','계정 비밀번호를 변경할 수 있어요','pwChange()')}

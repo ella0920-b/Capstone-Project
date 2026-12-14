@@ -245,7 +245,7 @@ screens.confirmed = id => { const m = findMeeting(id); if(!m) return notFound();
     <div class="row" style="font-weight:700">${icon('cal',17,'color:var(--mint)')} ${parseDate(m.confirmed.date).getFullYear()}년 ${formatDateKo(m.confirmed.date)} ${formatTime(m.confirmed.time)}</div>
     <div class="row" style="margin-top:7px;font-size:13.5px">${icon('pin',17,'color:var(--mint)')} ${escapeHtml(m.place||'장소 미정')}</div></div></div>
   <div class="card"><div class="sec" style="font-size:14px"><span class="bar"></span>참여 현황</div>
-   <div class="members">${m.members.map(k=>`<div><div class="mwrap">${avatar(k,52)}${ok.includes(k)?`<span class="crown" style="top:auto;bottom:-2px">${icon('check',11,'stroke-width:3')}</span>`:''}</div><div class="nm">${escapeHtml(personName(k))}</div></div>`).join('')}</div>
+   <div class="members">${m.members.map(k=>`<div><div class="mwrap">${avatar(k,52)}${ok.includes(k)?`<span class="okb" style="top:auto;bottom:-2px">${icon('check',11,'stroke-width:3')}</span>`:''}</div><div class="nm">${escapeHtml(personName(k))}</div></div>`).join('')}</div>
    <div class="chip" style="width:100%;justify-content:center;margin-top:12px">${icon('checkC',15)} ${allOk?`${m.members.length}명 모두 참석 가능합니다!`:`${m.members.length}명 중 ${ok.length}명 참석 가능`}</div></div>
   <button class="btn p" onclick="finalize('${m.id}')">확정 완료</button>
   <button class="btn o" onclick="changeDate('${m.id}')">${icon('refresh',17)} 일정 변경</button>

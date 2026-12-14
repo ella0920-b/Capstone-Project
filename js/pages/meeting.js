@@ -145,7 +145,7 @@ screens.meeting = id => { const m = findMeeting(id); if(!m) return notFound();
     <div><b style="font-size:20px">${sub}명 / ${tot}명</b><div class="muted" style="font-size:12.5px;margin-top:3px">일정 등록했어요!</div>
     <div class="tiny" style="margin-top:8px">${m.confirmed?`확정: ${formatDateKo(m.confirmed.date)} ${formatTime(m.confirmed.time)}`:m.candidates.length?`현재 ${tot}명 중 ${sub}명이 가능 날짜를 제출했어요`:'아직 일정 후보가 등록되지 않았어요'}</div></div></div>
    <div class="hr"></div>
-   <div class="members">${m.members.map(k=>`<div><div class="mwrap">${avatar(k,48)}${k===m.owner?`<span class="crown">${icon('crown',11,'fill:#fff;stroke:none')}</span>`:''}</div>
+   <div class="members">${m.members.map(k=>`<div><div class="mwrap">${avatar(k,48)}</div>
     <div class="nm ${k===m.owner?'own':''}">${escapeHtml(personName(k))}</div>
     <div class="tiny">${m.avail[k]?'✓ 등록':'미등록'}</div></div>`).join('')}</div>
   </div>

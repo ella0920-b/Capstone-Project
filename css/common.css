@@ -42,6 +42,9 @@ textarea.inp{height:96px;padding:13px 14px;resize:none;line-height:1.5}
 .avs .av:first-child{margin-left:0}
 .av{border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;position:relative}
 .av img{width:100%;height:100%;object-fit:cover}
+.av.own{overflow:visible}
+.av.own img{border-radius:50%}
+.av .crown{background:none;border:0;border-radius:0;position:absolute;top:-8px;right:-6px;z-index:3;display:grid;place-items:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));pointer-events:none;line-height:0;transform:rotate(14deg)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip .x{display:grid;place-items:center;margin-right:-4px;opacity:.7}
 .seg{display:inline-flex;background:#eef3f1;border-radius:10px;padding:3px}

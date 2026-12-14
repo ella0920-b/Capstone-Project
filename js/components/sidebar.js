@@ -17,5 +17,5 @@ function renderSidebar(routeName){
     <button class="btn p side-create" onclick="goTo('#/create')">${icon('plus',18)} 모임 만들기</button>
     <nav class="side-nav">${item('home','home','홈','#/')}${item('meet','users','내 모임','#/meetings')}${item('my','user','MY','#/my')}
      <button class="side-item ${routeName==='notices'?'on':''}" onclick="goTo('#/notices')">${icon('bell',21)}<span>알림</span>${hasUnreadNotice()?'<i class="side-dot"></i>':''}</button></nav>
-    <div class="side-user" onclick="goTo('#/profile')">${avatar('me',36)}<div><b>${escapeHtml(state.user.name)}님</b><small>${escapeHtml(state.user.email)}</small></div></div>`;
+    <div class="side-user" onclick="goTo('#/profile')">${avatar('me',36,true)}<div><b>${escapeHtml(state.user.name)}님</b><small>${escapeHtml(state.user.email)}</small></div></div>`;
 }
