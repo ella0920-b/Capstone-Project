@@ -170,10 +170,10 @@ screens.result = id => { const m = findMeeting(id); if(!m) return notFound();
    <div><div class="tiny">등록된 지출</div><b style="font-size:18px">${m.expenses.length}<small style="font-size:12px">건</small></b></div>
    <div><div class="tiny">참여 인원</div><b style="font-size:18px">${list.length}<small style="font-size:12px">명</small></b></div></div>
   <div class="sec" style="margin:6px 2px 10px">${icon('users',18,'color:var(--mint)')} 개인별 정산 결과</div>
-  <div class="card" style="padding:4px 14px">${list.map(r=>`<div class="person">${avatar(r.id,40)}<div style="flex:1;min-width:0"><b style="font-size:14px">${escapeHtml(personName(r.id))}</b>
+  <div class="card" style="padding:4px 14px">${list.map(r=>`<div class="person">${avatar(r.id,40)}<div style="flex:1;min-width:0"><div class="nmrow"><b style="font-size:14px">${escapeHtml(personName(r.id))}</b>${r.net<0&&(m.paidBy||{})[r.id]?'<span class="paidtag">✓ 송금 완료</span>':''}</div>
     <div class="tiny" style="margin-top:3px">부담 계산: ${r.parts.length?r.parts.map(formatWon).join('원 + ')+'원'+(r.parts.length>1?` = ${formatWon(r.owed)}원`:''):'0원'}</div>
     <div class="tiny">실제 결제: ${formatWon(r.paid)}원</div></div>
-    <div style="text-align:right"><span class="recv ${r.net>0?'':r.net<0?'send':'zero'}">${r.net>0?'받을 금액':r.net<0?'보낼 금액':'정산 없음'}</span>${r.net<0&&(m.paidBy||{})[r.id]?'<span class="paidtag">✓ 송금 완료</span>':''}<div style="font-weight:800;font-size:16px;margin-top:5px;color:${r.net>0?'var(--mint-d)':r.net<0?'#4f6fae':'var(--sub)'}">${formatWon(Math.abs(r.net))}원</div></div></div>`).join('')}</div>
+    <div style="text-align:right"><span class="recv ${r.net>0?'':r.net<0?'send':'zero'}">${r.net>0?'받을 금액':r.net<0?'보낼 금액':'정산 없음'}</span><div style="font-weight:800;font-size:16px;margin-top:5px;color:${r.net>0?'var(--mint-d)':r.net<0?'#4f6fae':'var(--sub)'}">${formatWon(Math.abs(r.net))}원</div></div></div>`).join('')}</div>
   ${(()=>{ const mine = tx.filter(t=>t.from==='me'), me = list.find(r=>r.id==='me'), recv = me && me.net>0 ? me.net : 0;
     const paid = m.paidBy||{}, mePaid = !!paid.me, owers = list.filter(r=>r.net<0), doneN = owers.filter(r=>paid[r.id]).length;
     const cb = mine.length ? `<button class="paidbtn ${mePaid||m.settled?'on':''}" ${m.settled?'disabled':''} onclick="togglePaid('${m.id}')" aria-pressed="${mePaid}"><span class="cb">${mePaid||m.settled?icon('check',13,'stroke-width:3.5'):''}</span>정산 완료</button>` : '';
