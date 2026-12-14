@@ -97,10 +97,10 @@
 .create .photopick small{font-size:10px}
 .create .ttl{font-size:18px;margin-top:8px}
 .create .desc{font-size:13px;margin-top:4px}
-.create .field{position:relative;margin-bottom:14px}
+.create .field{position:relative;margin-bottom:12px}
 .create .field label{margin-bottom:6px}
-.create .inp{height:44px}
-.create textarea.inp{height:64px;padding:10px 14px}
+.create .inp{height:42px}
+.create textarea.inp{height:52px;padding:9px 14px}
 .create .cnt{position:absolute;top:2px;right:2px;margin:0}
 .create .presets{display:flex;gap:6px;margin-bottom:8px}
 .create .presets .chip{flex:1;justify-content:center;height:34px}
@@ -186,3 +186,12 @@
 .sheet .field .inp{height:46px}
 .sheet textarea.inp{height:84px}
 .sheet .btns2{margin-top:6px}
+
+/* 일정 입력 마감시간 (모임 만들기) */
+.create .dlf label{justify-content:space-between;min-height:30px}
+.create .dlchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.create .dlchips .chip{justify-content:center;height:32px;font-size:12.5px;padding:0 4px}
+.create .dlchips .chip.on{background:var(--mint);color:#fff;border-color:var(--mint)}
+.create .dlchips .chip[data-k=none]{grid-column:span 1}
+.dlcus{display:none;align-items:center;gap:5px;font-weight:600;font-size:13px}
+.dlcus .inp{width:64px;height:30px !important;padding:0 8px;text-align:center;border-radius:10px}

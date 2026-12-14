@@ -10,8 +10,10 @@ screens.create = () => `<div class="screen nonav create">${pageHeader({title:'�
    <p class="tiny" style="margin:-2px 0 8px">참여자들이 가능한 날짜를 입력할 수 있는 기간이에요</p>
    <div class="presets"><button type="button" class="chip" onclick="setPeriod(7)">일주일</button><button type="button" class="chip" onclick="setPeriod(30)">한 달</button><button type="button" class="chip" onclick="setPeriod(60)">두 달</button></div>
    <div class="row" style="gap:8px"><input class="inp" type="date" id="cS" min="${todayString()}" value="${todayString()}"><span class="muted">~</span><input class="inp" type="date" id="cE" min="${todayString()}"></div></div>
+  <div class="field dlf"><label>일정 입력 마감시간 <span class="opt">(선택)</span><span class="dlcus" id="dlCus" style="${uiState.dl==='nh'||uiState.dl==='nd'?'display:inline-flex':''}"><input class="inp" id="dlN" type="number" inputmode="numeric" min="1" value="${uiState.dlN||12}" oninput="uiState.dlN=this.value"><b id="dlU">${uiState.dl==='nd'?'일':'시간'}</b> 후</span></label>
+   <div class="dlchips" id="dlChips">${[['1h','1시간'],['3h','3시간'],['6h','6시간'],['nh','N시간'],['1d','1일'],['nd','N일'],['none','등록 안 함']].map(([k,t])=>`<button type="button" class="chip${(uiState.dl||'none')===k?' on':''}" data-k="${k}" onclick="setDeadline('${k}')">${t}</button>`).join('')}</div></div>
   <button class="btn p" onclick="createMeeting()">모임 생성하기</button>
-  <button class="btn o" onclick="uiState.cPhoto=null;goTo('#/')">취소</button>
+  <button class="btn o" onclick="uiState.cPhoto=null;uiState.dl='none';goTo('#/')">취소</button>
 </div>`;
 /* 모임 사진: 작게 줄여서(긴 변 640px, JPEG) 데이터 주소로 저장해요 — 별도 파일 저장소 없이 무료로 동작 */
 function resizeImage(file, max=640, q=.75){
@@ -33,6 +35,32 @@ async function pickMeetingPhoto(inp, kind){
   }catch(e){ showToast('사진을 불러오지 못했어요. 다른 사진을 선택해주세요.'); }
   inp.value = '';
 }
+/* 일정 입력 마감시간: 모임을 만든 시각부터 계산해요 (N시간·N일은 숫자를 직접 입력) */
+function setDeadline(k){
+  uiState.dl = k;
+  document.querySelectorAll('#dlChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
+  const cus = qs('#dlCus'), custom = k==='nh' || k==='nd';
+  cus.style.display = custom ? 'inline-flex' : 'none';
+  if(custom){ qs('#dlU').textContent = k==='nh' ? '시간' : '일'; const i = qs('#dlN'); i.max = k==='nh' ? 720 : 30; i.focus(); i.select(); }
+}
+function readDeadline(){      // → {ok, ms} / {ok:false, msg}
+  const k = uiState.dl || 'none', fixed = {'1h':1,'3h':3,'6h':6,'1d':24};
+  if(k==='none') return {ok:true, ms:null};
+  let hours = fixed[k];
+  if(k==='nh' || k==='nd'){
+    const n = Number(qs('#dlN').value), max = k==='nh' ? 720 : 30;
+    if(!Number.isInteger(n) || n<1 || n>max) return {ok:false, msg:`마감시간은 1~${max}${k==='nh'?'시간':'일'} 사이의 숫자로 입력해주세요.`};
+    hours = k==='nh' ? n : n*24;
+  }
+  return {ok:true, ms:Date.now()+hours*3600e3};
+}
+/* 마감 안내 문구 */
+function deadlineLeft(m){
+  if(!m.deadline) return null; const d = m.deadline-Date.now(); if(d<=0) return '마감됨';
+  const mi = Math.ceil(d/60000), days = Math.floor(mi/1440), h = Math.floor((mi%1440)/60), mm = mi%60;
+  return days ? `마감 ${days}일${h?` ${h}시간`:''} 남음` : h ? `마감 ${h}시간${mm?` ${mm}분`:''} 남음` : `마감 ${mm}분 남음`;
+}
+const isClosed = m => !!m.deadline && Date.now()>=m.deadline;
 function setPeriod(days){
   const s = new Date(); const e = new Date(); e.setDate(e.getDate()+days);
   qs('#cS').value = formatYmd(s); qs('#cE').value = formatYmd(e);
@@ -42,8 +70,9 @@ function createMeeting(){
   if(!name) return showToast('모임 이름을 입력해주세요.');
   if(!s || !e) return showToast('일정 등록 기간을 선택해주세요.');
   if(e < s) return showToast('종료일은 시작일 이후여야 해요.');
-  const m = {id:'m'+makeId(), code:makeId(), name, desc, place, ...(uiState.cPhoto?{photo:uiState.cPhoto}:{}), periodStart:s, periodEnd:e, owner:'me', members:['me'], candidates:[], defaultTime:'14:00', avail:{}, confirmed:null, status:'active', expenses:[], settled:false, createdAt:Date.now(), chat:[]};
-  uiState.cPhoto = null; state.meetings.push(m); save(); showToast('모임이 만들어졌어요!'); goTo('#/created/'+m.id);
+  const dl = readDeadline(); if(!dl.ok) return showToast(dl.msg);
+  const m = {id:'m'+makeId(), code:makeId(), name, desc, place, ...(uiState.cPhoto?{photo:uiState.cPhoto}:{}), ...(dl.ms?{deadline:dl.ms}:{}), periodStart:s, periodEnd:e, owner:'me', members:['me'], candidates:[], defaultTime:'14:00', avail:{}, confirmed:null, status:'active', expenses:[], settled:false, createdAt:Date.now(), chat:[]};
+  uiState.cPhoto = null; uiState.dl = 'none'; state.meetings.push(m); save(); showToast('모임이 만들어졌어요!'); goTo('#/created/'+m.id);
 }
 
 /* 3. 모임 생성 완료 */
@@ -139,7 +168,7 @@ screens.meeting = id => { const m = findMeeting(id); if(!m) return notFound();
   return `<div class="screen room">${pageHeader({title:'모임방', back:'#/meetings', center:true})}
   ${meetingHeader(m,'',canManage?`<div class="mact"><button onclick="askEdit('${m.id}')" aria-label="모임 편집">${icon('edit',19)}</button><button class="del" onclick="askDelete('${m.id}')" aria-label="모임 삭제">${icon('trash',19)}</button></div>`:`<div class="mact"><button class="del" onclick="askLeave('${m.id}')" aria-label="모임 나가기">${icon('logout',19)}</button></div>`)}
   <div class="card"><div class="sec" style="flex-wrap:wrap">${icon('cal',18,'color:var(--mint)')} 실시간 참여 현황 & 일정 등록 현황
-   <span class="chip" style="margin-left:auto;height:26px;font-size:11.5px">${m.confirmed?'일정 확정 완료':`등록 기간 ~${formatDateShort(m.periodEnd)}`}</span></div>
+   <span class="chip" style="margin-left:auto;height:26px;font-size:11.5px">${m.confirmed?'일정 확정 완료':m.deadline?`<span style="${isClosed(m)?'color:#d4574d':''}">${deadlineLeft(m)}</span>`:`등록 기간 ~${formatDateShort(m.periodEnd)}`}</span></div>
    <div class="row" style="gap:16px"><div class="ring"><svg width="88" height="88" viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" stroke="#e5f3ee" stroke-width="9" fill="none"/>
     <circle cx="44" cy="44" r="36" stroke="var(--mint)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 44 44)"/></svg><b>${pct}%</b></div>
     <div><b style="font-size:20px">${sub}명 / ${tot}명</b><div class="muted" style="font-size:12.5px;margin-top:3px">일정 등록했어요!</div>

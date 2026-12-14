@@ -84,7 +84,7 @@ screens.avail = id => { const m = findMeeting(id); if(!m) return notFound();
    <div class="legend" style="justify-content:space-between;align-items:center"><span style="display:flex;gap:12px"><span><i style="background:var(--mint);border-radius:3px"></i>참석 가능</span><span><i style="background:#e6e6e6;border-radius:3px"></i>참석 불가</span></span>
     <button class="mini" onclick="clearSlots()">${icon('trash',13)} 전체 해제</button></div>
   </div>
-  <button class="btn p big" onclick="submitAvail('${m.id}')">${icon('check',20)} 제출하기</button>
+  ${isClosed(m)?`<button class="btn p big" disabled>일정 입력이 마감되었어요</button>`:`<button class="btn p big" onclick="submitAvail('${m.id}')">${icon('check',20)} 제출하기</button>`}
   ${m.avail.me?`<button class="demo" onclick="goTo('#/common/${m.id}')">공통 일정 확인하러 가기 →</button>`:''}
   </div>${bottomNav('meet')}`;
 };
@@ -120,7 +120,7 @@ document.addEventListener('pointermove', e=>{
 function endDrag(){ if(!drag) return; drag = null; const m = findMeeting(parseRoute().id); const el = qs('#aSum'); if(m && el) el.innerHTML = availSummary(m.candidates); }
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
-function submitAvail(id){ const m = findMeeting(id), slots = slotsObj(m.candidates), dates = Object.keys(slots).sort();
+function submitAvail(id){ const m0 = findMeeting(id); if(m0 && isClosed(m0)) return showToast('일정 입력 마감시간이 지나 제출할 수 없어요.'); const m = findMeeting(id), slots = slotsObj(m.candidates), dates = Object.keys(slots).sort();
   const time = dates.length ? slotToTime(slots[dates[0]][0]) : '14:00';
   m.avail.me = {dates, time, slots}; save(); uiState.calFor = null; showToast('가능한 시간이 모임에 제출되었어요!'); goTo('#/common/'+id); }
 
