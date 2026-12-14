@@ -7,7 +7,7 @@ screens.candidates = id => { const m = findMeeting(id); if(!m) return notFound()
   return `<div class="screen">${pageHeader({title:'일정 후보 설정', back:'#/meeting/'+m.id, center:true})}
   ${meetingHeader(m)}
   <div class="card"><div class="sec"><span class="bar"></span>일정 후보 설정</div>
-   <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">일정 등록 기간(${formatDateShort(m.periodStart)} ~ ${formatDateShort(m.periodEnd)}) 중 모임에서 논의할 날짜를 선택하세요!</p>
+   <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">일정 등록 기간 중 모임에서 논의할 날짜를 선택하세요!</p>
    <div class="rangehint">${uiState.rs?`<b>${formatDateKo(uiState.rs)}</b> 시작 · 끝나는 날짜를 눌러주세요 <button class="linkbtn" onclick="uiState.rs=null;rerender()">취소</button>`:'시작 날짜를 누르고 <b>끝 날짜를 누르거나</b>, 눌러서 <b>드래그</b>하면 기간이 한 번에 선택돼요'}</div>
    <div class="rangecal">${renderCalendar(uiState.cal, cls, null)}</div>
    <div class="legend"><span><i style="background:var(--mint)"></i>선택한 날짜</span><span><i style="background:#e3ebe8"></i>등록 기간 외</span></div></div>
