@@ -89,7 +89,8 @@ screens.created = id => { const m = findMeeting(id); if(!m) return notFound();
 const inviteUrl = m => `${location.href.split('#')[0]}#/join/${m.code}`;
 screens.invite = id => { const m = findMeeting(id); if(!m) return notFound();
   const others = Object.keys(PEOPLE).filter(k=>k!=='me' && !m.members.includes(k));
-  return `<div class="screen nonav">${pageHeader({title:'참여자 초대', back:'#/meeting/'+m.id, bell:false, center:true})}
+  return `<div class="screen nonav invite">${pageHeader({title:'참여자 초대', back:'#/meeting/'+m.id, bell:false, center:true})}
+  <div class="invc">
   <div class="center" style="margin:10px 0 22px"><div class="blob"><div class="bigico">${icon('link',42)}</div></div>
   <div class="ttl">모임에 참여할 사람을 초대해보세요!</div><p class="desc">초대 링크나 코드를 공유하여<br>친구들을 모임에 초대할 수 있어요</p></div>
   ${meetingInfoCard(m)}
@@ -104,7 +105,7 @@ screens.invite = id => { const m = findMeeting(id); if(!m) return notFound();
   <div style="height:14px"></div>
   <button class="btn p" onclick="goTo('#/meeting/${m.id}')">초대 완료하고 모임방으로 이동</button>
   ${!window.CLOUD && others.length && m.members.length<4?`<button class="demo" onclick="demoFriends('${m.id}')">시연용: 가상 친구 ${Math.min(3,others.length)}명이 코드로 참여한 것처럼 추가하기</button>`:''}
-  </div>`;
+  </div></div>`;
 };
 const inviteMsg = m => `[${m.name}] 초대장이 도착했어요!\n${inviteUrl(m)}`;
 async function copyInvite(id){ const ok = await copyText(inviteMsg(findMeeting(id))); showToast(ok?'초대 링크가 복사되었어요! 그대로 붙여넣어 보내세요':'복사에 실패했어요.'); }
