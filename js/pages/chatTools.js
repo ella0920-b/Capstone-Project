@@ -42,6 +42,28 @@ async function sendChatPhoto(id, inp){
     pushChat(id, {type:'image', img});
   }catch(e){ showToast('사진을 불러오지 못했어요. 다른 사진을 선택해주세요.'); }
 }
+/* 복사한 이미지 붙여넣기(Ctrl+V / 길게 눌러 붙여넣기) · 끌어다 놓기 → 미리보기 확인 후 전송 */
+function pickClipboardImage(dt){
+  if(!dt) return null;
+  for(const it of (dt.items||[])) if(it.kind==='file' && it.type.startsWith('image/')) return it.getAsFile();
+  for(const f of (dt.files||[])) if(f.type.startsWith('image/')) return f;
+  return null;
+}
+async function confirmChatImage(file){
+  const {name, id} = parseRoute(); if(name!=='chat' || !findMeeting(id) || qs('#modal .sheet')) return;
+  let img; try{ img = await resizeImage(file, 520, .68); }catch(e){ return showToast('이미지를 불러오지 못했어요.'); }
+  uiState.pasteImg = img;
+  openModal(`<h3>이 사진을 보낼까요?</h3><img src="${img}" alt="" style="width:100%;max-height:50vh;object-fit:contain;border-radius:14px;background:#f2f6f4;display:block;margin-top:8px">
+   <div class="btns2" style="margin-top:14px"><button class="btn o" onclick="uiState.pasteImg=null;closeModal()">취소</button><button class="btn p" onclick="sendPastedImage('${id}')">보내기</button></div>`);
+}
+function sendPastedImage(id){
+  const img = uiState.pasteImg, m = findMeeting(id); uiState.pasteImg = null; closeModal(); if(!img || !m) return;
+  if(chatSize(m) + img.length > CHAT_LIMIT) return showToast('채팅방 사진 용량이 가득 찼어요. 오래된 사진은 보낼 수 없어요.');
+  pushChat(id, {type:'image', img});
+}
+document.addEventListener('paste', e=>{ const f = pickClipboardImage(e.clipboardData); if(!f || parseRoute().name!=='chat') return; e.preventDefault(); confirmChatImage(f); });
+document.addEventListener('dragover', e=>{ if(parseRoute().name==='chat' && [...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e=>{ const f = parseRoute().name==='chat' && pickClipboardImage(e.dataTransfer); if(!f) return; e.preventDefault(); confirmChatImage(f); });
 function viewChatImage(id, cid){
   const m = findMeeting(id), c = m && m.chat.find(x=>x.id===cid); if(!c) return;
   openModal(`<img src="${c.img}" alt="" style="width:100%;border-radius:14px;display:block"><button class="btn o" style="margin-top:12px" onclick="closeModal()">닫기</button>`);
