@@ -170,8 +170,8 @@ function scheduleRoute(id){ const m = findMeeting(id);
 }
 function askEdit(id){ const m = findMeeting(id); if(!m) return; uiState.ePhoto = undefined;
   openModal(`<h3>모임 정보 편집</h3>
-  <div class="field"><label>모임 사진</label><div class="row" style="gap:12px"><label class="photopick sm" id="ePhotoBox">${photoPickInner(uiState.ePhoto===undefined?m.photo:uiState.ePhoto)}<input type="file" accept="image/*" hidden onchange="pickMeetingPhoto(this,'e')"></label>
-   <button class="linkbtn" type="button" onclick="clearEditPhoto()">사진 삭제</button></div></div>
+  <div class="ehead"><label class="photopick sm" id="ePhotoBox">${photoPickInner(uiState.ePhoto===undefined?m.photo:uiState.ePhoto)}<input type="file" accept="image/*" hidden onchange="pickMeetingPhoto(this,'e')"></label>
+   <div class="ehinfo"><b>모임 사진</b><span>모임방과 초대 화면에 표시돼요</span><button class="linkbtn" type="button" onclick="clearEditPhoto()">사진 삭제</button></div></div>
   <div class="field"><label>모임명</label><input class="inp" id="eName" maxlength="30" value="${escapeHtml(m.name)}"></div>
   <div class="field"><label>모임 장소</label><input class="inp" id="ePlace" maxlength="40" value="${escapeHtml(m.place||'')}"></div>
   <div class="field"><label>모임 설명</label><textarea class="inp" id="eDesc" maxlength="200">${escapeHtml(m.desc||'')}</textarea></div>
