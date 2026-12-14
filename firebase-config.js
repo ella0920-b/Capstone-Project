@@ -6,14 +6,12 @@
  *  (이 값은 공개되어도 괜찮은 값이에요. 실제 보호는 firestore.rules 가 해요.)
  *  자세한 순서는 SERVER_SETUP.md 를 보세요.
  * ========================================================= */
-window.FIREBASE_CONFIG = null;
-/* 예)
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza...",
-  authDomain: "내프로젝트.firebaseapp.com",
-  projectId: "내프로젝트",
-  storageBucket: "내프로젝트.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef"
+  apiKey: "AIzaSyCl11eKZpdwlDDnLnf4IAdojb8qQlHP9zw",
+  authDomain: "meetpick-20058.firebaseapp.com",
+  projectId: "meetpick-20058",
+  storageBucket: "meetpick-20058.firebasestorage.app",
+  messagingSenderId: "1057054163293",
+  appId: "1:1057054163293:web:4c7134f9f508f3ef92a8b4",
+  measurementId: "G-YRQM9HFR4Y"
 };
-*/
