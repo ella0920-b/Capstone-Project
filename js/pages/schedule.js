@@ -182,7 +182,7 @@ screens.common = id => { const m = findMeeting(id); if(!m) return notFound();
    <div class="row" style="gap:8px;margin-top:8px"><select class="inp sel" onchange="setCustom()" aria-label="날짜">${m.candidates.map(d=>`<option value="${d}" ${d===cd?'selected':''}>${formatDateKo(d)}</option>`).join('')}</select>
     <select class="inp sel" onchange="setCustom()" aria-label="시간">${SLOTS.map(i=>{ const t = slotToTime(i); return `<option value="${t}" ${t===ct?'selected':''}>${formatTime(t)}</option>`; }).join('')}</select></div>
    ${selKey==='custom'?`<div style="margin-top:10px;font-size:13.5px">${pickSum(m)}</div>`:`<p class="tiny" style="margin-top:6px">날짜와 시간을 고르면 그 일정으로 확정할 수 있어요</p>`}</div>
-  <button class="btn p" ${canConfirm?'':'disabled'} onclick="confirmDate('${m.id}')">${icon('check',18)} 이 날짜로 일정 확정하기</button>
+  ${m.owner==='me'?`<button class="btn p" ${canConfirm?'':'disabled'} onclick="confirmDate('${m.id}')">${icon('check',18)} 이 날짜로 일정 확정하기</button>`:`<p class="tiny center" style="margin-top:10px">${icon('info',13,'vertical-align:-2px')} 최종 일정은 모임 방장이 확정해요.</p>`}
   </div>${bottomNav('meet')}`;
 };
 /* 참여자별 일정표: 날짜×시간 격자. 칸마다 가능한 사람 수만큼 민트색이 겹쳐 진해져요 */
@@ -228,7 +228,7 @@ function setCustom(){ const [d,t] = document.querySelectorAll('select.sel'); uiS
 function setDsort(k){ uiState.dsort = k; uiState._dsl = 0; rerender(); }
 function pickD(s){ const d = qs('#dchips'); uiState._dsl = d ? d.scrollLeft : null; uiState.pick = s; uiState._pt = 0; rerender(); }
 function pickT(t){ uiState.pickTime = t; uiState._pt = 1; document.querySelectorAll('#tchips .tchip').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); const m = findMeeting(parseRoute().id); if(m) qs('#pickSum').innerHTML = pickSum(m); }
-function confirmDate(id){ const m = findMeeting(id); m.confirmed = {date:uiState.pick, time:uiState.pickTime}; uiState._pt = 0; save(); goTo('#/confirmed/'+id); }
+function confirmDate(id){ const m = findMeeting(id); if(!m || m.owner!=='me') return showToast('일정 확정은 방장만 할 수 있어요.'); m.confirmed = {date:uiState.pick, time:uiState.pickTime}; uiState._pt = 0; save(); goTo('#/confirmed/'+id); }
 
 /* 11. 최종 일정 확정 */
 screens.confirmed = id => { const m = findMeeting(id); if(!m) return notFound();
