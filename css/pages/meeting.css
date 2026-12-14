@@ -152,12 +152,8 @@
 .tg.heat .hb{height:20px;border-radius:5px}
 .tg.heat .hb i+i{border-top:1px dashed rgba(0,0,0,.06)}
 .tg.heat .tl{font-size:11px;padding-top:0}
-.tg.heat .hb i.hl{position:relative;z-index:1}
-.tg.heat .hb i.hl::before{content:"";position:absolute;top:-1px;bottom:-1px;left:-2px;right:-2px;border:0 solid #f5b800;border-left-width:3px;border-right-width:3px;pointer-events:none}
-.tg.heat .hb i.hl.t::before{border-top-width:3px;top:-2px;border-top-left-radius:6px;border-top-right-radius:6px}
-.tg.heat .hb i.hl.b::before{border-bottom-width:3px;bottom:-2px;border-bottom-left-radius:6px;border-bottom-right-radius:6px}
-.tg.heat .th.hlh{background:#fff3c4;color:#8a6500}
-.legend.heat .hlsw{width:12px;height:12px;border:3px solid #f5b800;border-radius:3px;background:#fff;box-sizing:border-box}
+.tg.heat .th.hlh{background:#ffe9a0;color:#7a5800}
+.legend.heat .hlsw{width:12px;height:12px;border-radius:3px;background:rgba(255,196,0,.85)}
 .legend.heat{align-items:center}
 .legend.heat .bar{width:70px;height:10px;border-radius:5px;margin:0 6px;vertical-align:middle}
 

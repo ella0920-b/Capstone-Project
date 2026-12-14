@@ -209,9 +209,9 @@ function heatGrid(m){
   let body = '';
   for(let h=GRID_START_HOUR; h<GRID_END_HOUR; h++){
     body += `<div class="tl">${String(h).padStart(2,'0')}</div>` + cols.map(d=>`<div class="hb">${[0,1].map(k=>{ const i = h*2+k, w = who(d,i);
-      const st = w.length ? `background:rgba(69,201,167,${(.14+.86*w.length/den).toFixed(2)})` : '';
       const on = hl && hl.d===d && i>=hl.from && i<hl.to;
-      return `<i class="${on?'hl'+(i===hl.from?' t':'')+(i===hl.to-1?' b':''):''}" style="${st}" title="${w.length?escapeHtml(w.map(personName).join(', ')):''}"></i>`; }).join('')}</div>`).join('');
+      const st = on ? `background:rgba(255,196,0,${(.45+.55*w.length/den).toFixed(2)})` : w.length ? `background:rgba(69,201,167,${(.14+.86*w.length/den).toFixed(2)})` : '';
+      return `<i class="${on?'hl':''}" style="${st}" title="${w.length?escapeHtml(w.map(personName).join(', ')):''}"></i>`; }).join('')}</div>`).join('');
   }
   const chips = `<div class="hwrow"><button class="hwc ${only?'':'on'}" onclick="pickWho(null)">전체</button>${m.members.map(k=>`<button class="hwc ${only===k?'on':''}" onclick="pickWho('${k}')">${avatar(k,22)}<span>${escapeHtml(personName(k))}</span>${m.avail[k]?'':'<small>미제출</small>'}</button>`).join('')}</div>`;
   const nav = pages>1 ? `<div class="tgnav"><button ${uiState.cpage<=0?'disabled':''} onclick="uiState.cpage--;rerender()">${icon('back',18)}</button><span class="tiny">${uiState.cpage+1} / ${pages} · 후보 날짜 ${cands.length}개</span><button ${uiState.cpage>=pages-1?'disabled':''} onclick="uiState.cpage++;rerender()">${icon('chev',18)}</button></div>` : '';
