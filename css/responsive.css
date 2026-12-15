@@ -1,19 +1,19 @@
 /* responsive.css — 화면 폭별 조정
- *   ~767px  : 모바일 (하단 탭, 아이폰 16 규격 393px 가운데 정렬)
- *   768px~  : PC/태블릿 (왼쪽 사이드바 + 가운데 본문 최대 640px)
+ *   기본     : 모바일 화면 (하단 탭, 아이폰 16 규격 393px 가운데 정렬) — PC에서도 기본은 모바일
+ *   웹 모드  : 768px 이상에서 우측 상단 토글로 켜면 (body.web) 왼쪽 사이드바 + 가운데 본문 최대 640px
  *   ~360px  : 아주 좁은 화면 */
 @media (min-width:768px){
-  body.has-side{padding-left:var(--side-w)}
-  body.has-side .sidebar{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--side-w);background:#fff;border-right:1px solid var(--line);padding:22px 14px 14px;z-index:30;overflow-y:auto}
-  .app{max-width:var(--content-w)}
-  .nav{display:none}                       /* 하단 탭 대신 사이드바 */
-  .screen{padding-bottom:60px}
-  .screen.nonav{padding-bottom:40px}
+  body.web.has-side{padding-left:var(--side-w)}
+  body.web.has-side .sidebar{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--side-w);background:#fff;border-right:1px solid var(--line);padding:22px 14px 14px;z-index:30;overflow-y:auto}
+  body.web .app{max-width:var(--content-w)}
+  body.web .nav{display:none}                       /* 하단 탭 대신 사이드바 */
+  body.web .screen{padding-bottom:60px}
+  body.web .screen.nonav{padding-bottom:40px}
   /* 가운데 본문 기준으로 고정 요소 배치 */
-  body.has-side .chatbar{bottom:0;left:calc(50% + var(--side-w)/2);width:min(var(--content-w), calc(100vw - var(--side-w)))}
-  body.has-side .toast{bottom:36px;left:calc(50% + var(--side-w)/2)}
-  .modal{align-items:center;padding:20px}
-  .sheet{border-radius:24px;width:min(480px,100%)}
+  body.web.has-side .chatbar{bottom:0;left:calc(50% + var(--side-w)/2);width:min(var(--content-w), calc(100vw - var(--side-w)))}
+  body.web.has-side .toast{bottom:36px;left:calc(50% + var(--side-w)/2)}
+  body.web .modal{align-items:center;padding:20px}
+  body.web .sheet{border-radius:24px;width:min(480px,100%)}
 }
 @media (min-width:1280px){
   :root{--content-w:680px}
@@ -22,4 +22,15 @@
   .screen{padding-left:14px;padding-right:14px}
   .hd{margin:0 -14px}
   .hero h1{font-size:22px}
+}
+
+/* 보기 전환 토글 (배경, 화면 오른쪽 위) — 폰처럼 좁은 화면에서는 숨김 */
+.viewtoggle{display:none}
+@media (min-width:768px){
+  .viewtoggle{display:flex;position:fixed;top:16px;right:18px;z-index:40;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;box-shadow:0 4px 14px rgba(20,50,42,.12);backdrop-filter:blur(8px)}
+  .viewtoggle button{display:flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub)}
+  .viewtoggle button.on{background:var(--mint);color:#fff}
+}
+@media (min-width:768px) and (max-width:1099px){
+  body.web .viewtoggle{top:auto;bottom:14px;right:14px}   /* 본문과 겹치지 않게 아래로 */
 }
